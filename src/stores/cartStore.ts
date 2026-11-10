@@ -1,6 +1,8 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import { ShopifyProduct } from '@/lib/shopify';
+import { ShopifyProduct, storefrontApiRequest } from '@/lib/shopify';
+import { SHOPIFY_COUNTRY } from '@/lib/shopifyConfig';
+import { CheckoutGuardError, MAX_CART_LINES, clampQuantity, isAllowedCheckoutUrl, sanitizeCartItems, verifyCartWithShopify } from '@/lib/checkoutGuard';
 
 export interface CartItem {
   product: ShopifyProduct;
@@ -55,10 +57,7 @@ const CART_CREATE_MUTATION = `
   }
 `;
 
-async function createStorefrontCheckout(items: CartItem[], retries = 3): Promise<string> {
-  const SHOPIFY_STOREFRONT_URL = `https://shop-destinohub-ch-12soc.myshopify.com/api/2025-07/graphql.json`;
-  const SHOPIFY_STOREFRONT_TOKEN = '030367e84c8f1fb3365028be1664e622';
-
+async function createStorefrontCheckout(items: CartItem[], retries = 3): Promise<{ url: string; id: string }> {
   const lines = items.map(item => ({
     quantity: item.quantity,
     merchandiseId: item.variantId,
@@ -66,25 +65,14 @@ async function createStorefrontCheckout(items: CartItem[], retries = 3): Promise
 
   for (let attempt = 0; attempt < retries; attempt++) {
     try {
-      const response = await fetch(SHOPIFY_STOREFRONT_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Shopify-Storefront-Access-Token': SHOPIFY_STOREFRONT_TOKEN
+      const data = await storefrontApiRequest(CART_CREATE_MUTATION, {
+        input: {
+          lines,
+          buyerIdentity: { countryCode: SHOPIFY_COUNTRY },
+          attributes: [{ key: "origem", value: "destinoshop.ch" }],
         },
-        body: JSON.stringify({
-          query: CART_CREATE_MUTATION,
-          variables: {
-            input: { lines },
-          },
-        }),
       });
-
-      if (!response.ok) {
-        throw new Error(`HTTP error ${response.status}`);
-      }
-
-      const data = await response.json();
+      if (!data?.data) throw new Error('No checkout response');
 
       if (data.data?.cartCreate?.userErrors?.length > 0) {
         throw new Error(`Cart creation failed: ${data.data.cartCreate.userErrors.map((e: any) => e.message).join(', ')}`);
@@ -97,8 +85,12 @@ async function createStorefrontCheckout(items: CartItem[], retries = 3): Promise
 
       const url = new URL(cart.checkoutUrl);
       url.searchParams.set('channel', 'online_store');
-      return url.toString();
+      if (!isAllowedCheckoutUrl(url.toString()) || !cart.id) {
+        throw new CheckoutGuardError("redirect");
+      }
+      return { url: url.toString(), id: cart.id };
     } catch (error) {
+      if (error instanceof CheckoutGuardError) throw error;
       console.error(`Checkout attempt ${attempt + 1} failed:`, error);
       if (attempt < retries - 1) {
         await new Promise(r => setTimeout(r, 1000 * (attempt + 1)));
@@ -119,31 +111,36 @@ export const useCartStore = create<CartStore>()(
       isLoading: false,
 
       addItem: (item) => {
+        const quantity = clampQuantity(item.quantity);
+        const [safe] = sanitizeCartItems([{ ...item, quantity }]);
+        if (!safe) return;
+
         const { items } = get();
-        const existingItem = items.find(i => i.variantId === item.variantId);
-        
+        const existingItem = items.find(i => i.variantId === safe.variantId);
+
         if (existingItem) {
           set({
             items: items.map(i =>
-              i.variantId === item.variantId
-                ? { ...i, quantity: i.quantity + item.quantity }
+              i.variantId === safe.variantId
+                ? { ...i, quantity: clampQuantity(i.quantity + quantity) }
                 : i
             )
           });
-        } else {
-          set({ items: [...items, item] });
+        } else if (items.length < MAX_CART_LINES) {
+          set({ items: [...items, safe] });
         }
       },
 
       updateQuantity: (variantId, quantity) => {
-        if (quantity <= 0) {
+        const nextQuantity = clampQuantity(quantity);
+        if (nextQuantity <= 0) {
           get().removeItem(variantId);
           return;
         }
-        
+
         set({
           items: get().items.map(item =>
-            item.variantId === variantId ? { ...item, quantity } : item
+            item.variantId === variantId ? { ...item, quantity: nextQuantity } : item
           )
         });
       },
@@ -163,13 +160,22 @@ export const useCartStore = create<CartStore>()(
       setLoading: (isLoading) => set({ isLoading }),
 
       createCheckout: async () => {
-        const { items, setLoading, setCheckoutUrl } = get();
+        const { items, setLoading } = get();
         if (items.length === 0) return;
 
         setLoading(true);
         try {
-          const checkoutUrl = await createStorefrontCheckout(items);
-          setCheckoutUrl(checkoutUrl);
+          const verified = await verifyCartWithShopify(items);
+          if (verified.items.length === 0) {
+            set({ items: [] });
+            throw new CheckoutGuardError("unavailable");
+          }
+          if (verified.changed) {
+            set({ items: verified.items });
+            throw new CheckoutGuardError(verified.removed ? "unavailable" : "price");
+          }
+          const checkout = await createStorefrontCheckout(verified.items);
+          set({ checkoutUrl: checkout.url, cartId: checkout.id });
         } catch (error) {
           console.error('Failed to create checkout:', error);
           throw error;
@@ -181,6 +187,15 @@ export const useCartStore = create<CartStore>()(
     {
       name: 'destino-shop-cart',
       storage: createJSONStorage(() => localStorage),
+      partialize: (state) => ({
+        items: sanitizeCartItems(state.items),
+        cartId: state.cartId,
+      }),
+      onRehydrateStorage: () => (state) => {
+        if (!state) return;
+        state.items = sanitizeCartItems(state.items);
+        state.checkoutUrl = null;
+      },
     }
   )
 );

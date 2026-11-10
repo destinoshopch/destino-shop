@@ -17,6 +17,7 @@ import { useTranslation } from "@/lib/translations";
 import { useFormatMoney } from "@/lib/money";
 import { useUi } from "@/lib/uiCopy";
 import { cartWeightGrams, formatCartWeight, postPacEconomyChf, postParcelCount, postTierKey } from "@/lib/postShipping";
+import { CheckoutGuardError, isAllowedCheckoutUrl } from "@/lib/checkoutGuard";
 
 interface CartDrawerProps {
   open?: boolean;
@@ -56,20 +57,27 @@ export const CartDrawer = ({ open, onOpenChange, showTrigger = true }: CartDrawe
     try {
       await createCheckout();
       const checkoutUrl = useCartStore.getState().checkoutUrl;
-      if (checkoutUrl && checkoutWindow) {
+      if (!checkoutUrl || !isAllowedCheckoutUrl(checkoutUrl)) {
+        checkoutWindow?.close();
+        toast.error(t("cart.checkoutError"));
+        return;
+      }
+      if (checkoutWindow) {
         checkoutWindow.location.href = checkoutUrl;
         setIsOpen(false);
-      } else if (checkoutUrl && !checkoutWindow) {
-        // Fallback: if popup was still blocked, navigate in same tab
-        window.location.href = checkoutUrl;
       } else {
-        checkoutWindow?.close();
-        toast.error(t("cart.checkoutError") || "Erro ao criar checkout. Tente novamente.");
+        window.location.href = checkoutUrl;
       }
     } catch (error) {
       console.error('Checkout failed:', error);
       checkoutWindow?.close();
-      toast.error(t("cart.checkoutError") || "Erro ao criar checkout. Tente novamente.");
+      const reason = error instanceof CheckoutGuardError ? error.reason : "";
+      const message = reason === "price"
+        ? t("cart.priceUpdated")
+        : reason === "unavailable"
+          ? t("cart.unavailable")
+          : t("cart.checkoutError");
+      toast.error(message);
     }
   };
 
@@ -194,6 +202,7 @@ export const CartDrawer = ({ open, onOpenChange, showTrigger = true }: CartDrawe
                   <span className="font-semibold">{t("cart.total")}</span>
                   <span className="text-lg font-semibold">{formatMoney(total, currency)}</span>
                 </div>
+                <p className="text-xs leading-snug text-muted-foreground">{t("cart.shopifyCheckout")}</p>
 
                 <Button
                   onClick={handleCheckout}

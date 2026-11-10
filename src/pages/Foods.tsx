@@ -49,7 +49,7 @@ const Foods = () => {
   };
 
   const openWhatsApp = (message: string) => {
-    window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`, "_blank");
+    window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
   };
 
   const benefits = [
@@ -181,7 +181,7 @@ const Foods = () => {
               <Button
                 size="lg"
                 className="mt-6"
-                onClick={() => window.open(`https://www.google.com/maps/search/?api=1&query=${mapAddress}`, "_blank")}
+                onClick={() => window.open(`https://www.google.com/maps/search/?api=1&query=${mapAddress}`, "_blank", "noopener,noreferrer")}
               >
                 <MapPin />
                 {t("foods.openMap")}
@@ -234,7 +234,7 @@ const Foods = () => {
               <Button
                 size="lg"
                 variant="outline"
-                onClick={() => window.open(`https://www.google.com/maps/search/?api=1&query=${mapAddress}`, "_blank")}
+                onClick={() => window.open(`https://www.google.com/maps/search/?api=1&query=${mapAddress}`, "_blank", "noopener,noreferrer")}
               >
                 <MapPin />
                 {t("foods.addressTitle")}

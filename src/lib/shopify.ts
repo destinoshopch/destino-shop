@@ -1,9 +1,8 @@
 import { toast } from "sonner";
 
-const SHOPIFY_API_VERSION = '2025-07';
-const SHOPIFY_STORE_PERMANENT_DOMAIN = 'shop-destinohub-ch-12soc.myshopify.com';
-const SHOPIFY_STOREFRONT_URL = `https://${SHOPIFY_STORE_PERMANENT_DOMAIN}/api/${SHOPIFY_API_VERSION}/graphql.json`;
-const SHOPIFY_STOREFRONT_TOKEN = '030367e84c8f1fb3365028be1664e622';
+import { SHOPIFY_API_VERSION, SHOPIFY_STORE_DOMAIN, SHOPIFY_STOREFRONT_TOKEN } from "@/lib/shopifyConfig";
+
+const SHOPIFY_STOREFRONT_URL = `https://${SHOPIFY_STORE_DOMAIN}/api/${SHOPIFY_API_VERSION}/graphql.json`;
 
 export interface ShopifyProduct {
   node: {
@@ -43,6 +42,10 @@ export interface ShopifyProduct {
             currencyCode: string;
           };
           availableForSale: boolean;
+          compareAtPrice?: {
+            amount: string;
+            currencyCode: string;
+          } | null;
           selectedOptions: Array<{
             name: string;
             value: string;
@@ -131,6 +134,10 @@ const PRODUCTS_QUERY = `
                   currencyCode
                 }
                 availableForSale
+                compareAtPrice {
+                  amount
+                  currencyCode
+                }
                 selectedOptions {
                   name
                   value
@@ -172,6 +179,13 @@ const PRODUCT_BY_HANDLE_QUERY = `
       description
       handle
       productType
+      tags
+      compareAtPriceRange {
+        minVariantPrice {
+          amount
+          currencyCode
+        }
+      }
       priceRange {
         minVariantPrice {
           amount
@@ -196,6 +210,10 @@ const PRODUCT_BY_HANDLE_QUERY = `
               currencyCode
             }
             availableForSale
+            compareAtPrice {
+              amount
+              currencyCode
+            }
             selectedOptions {
               name
               value

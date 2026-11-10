@@ -149,7 +149,7 @@ const ProductDetail = () => {
   const images = product.images?.edges || [];
   const variants = product.variants?.edges || [];
   const price = selectedVariant?.price?.amount || product.priceRange?.minVariantPrice?.amount;
-  const currency = "CHF";
+  const currency = selectedVariant?.price?.currencyCode || product.priceRange?.minVariantPrice?.currencyCode || "CHF";
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -210,6 +210,11 @@ const ProductDetail = () => {
                   {translatedTitle}
                 </h1>
                 <div className="flex flex-wrap items-center gap-2">
+                  {Number(selectedVariant?.compareAtPrice?.amount) > Number(price) && (
+                    <span className="text-sm text-muted-foreground line-through">
+                      {formatMoney(selectedVariant.compareAtPrice.amount, selectedVariant.compareAtPrice.currencyCode)}
+                    </span>
+                  )}
                   <span className="text-xl font-semibold text-foreground md:text-2xl">
                     {formatMoney(price, selectedVariant?.price?.currencyCode || currency)}
                   </span>

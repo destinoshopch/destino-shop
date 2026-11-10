@@ -11,12 +11,21 @@ import { usePageTranslation } from "@/lib/usePageTranslation";
 
 const Contact = () => {
   const { tp } = usePageTranslation();
-  const [formData, setFormData] = useState({ name: "", email: "", subject: "", message: "" });
+  const [formData, setFormData] = useState({ name: "", email: "", subject: "", message: "", company: "" });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (formData.company.trim()) return;
+
+    const name = formData.name.trim().slice(0, 80);
+    const email = formData.email.trim().slice(0, 120);
+    const subject = formData.subject.trim().slice(0, 120);
+    const message = formData.message.trim().slice(0, 2000);
+    if (!name || !email.includes("@") || !subject || !message) return;
+
+    const body = `${message}\n\n${name}\n${email}`;
+    window.location.href = `mailto:destinoshop@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     toast.success(tp("contact", "successMsg"), { description: tp("contact", "successDesc") });
-    setFormData({ name: "", email: "", subject: "", message: "" });
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -42,21 +51,30 @@ const Contact = () => {
               <div>
                 <h2 className="text-2xl font-bold mb-6">{tp("contact", "formTitle")}</h2>
                 <form onSubmit={handleSubmit} className="space-y-6">
+                  <input
+                    name="company"
+                    value={formData.company}
+                    onChange={handleChange}
+                    tabIndex={-1}
+                    autoComplete="off"
+                    aria-hidden="true"
+                    className="hidden"
+                  />
                   <div>
                     <Label htmlFor="name">{tp("contact", "nameLabel")}</Label>
-                    <Input id="name" name="name" value={formData.name} onChange={handleChange} required placeholder={tp("contact", "namePlaceholder")} className="mt-2" />
+                    <Input id="name" name="name" value={formData.name} onChange={handleChange} required maxLength={80} placeholder={tp("contact", "namePlaceholder")} className="mt-2" />
                   </div>
                   <div>
                     <Label htmlFor="email">{tp("contact", "emailLabel")}</Label>
-                    <Input id="email" name="email" type="email" value={formData.email} onChange={handleChange} required placeholder="seu@email.com" className="mt-2" />
+                    <Input id="email" name="email" type="email" value={formData.email} onChange={handleChange} required maxLength={120} placeholder="seu@email.com" className="mt-2" />
                   </div>
                   <div>
                     <Label htmlFor="subject">{tp("contact", "subjectLabel")}</Label>
-                    <Input id="subject" name="subject" value={formData.subject} onChange={handleChange} required placeholder={tp("contact", "subjectPlaceholder")} className="mt-2" />
+                    <Input id="subject" name="subject" value={formData.subject} onChange={handleChange} required maxLength={120} placeholder={tp("contact", "subjectPlaceholder")} className="mt-2" />
                   </div>
                   <div>
                     <Label htmlFor="message">{tp("contact", "messageLabel")}</Label>
-                    <Textarea id="message" name="message" value={formData.message} onChange={handleChange} required placeholder={tp("contact", "messagePlaceholder")} rows={6} className="mt-2" />
+                    <Textarea id="message" name="message" value={formData.message} onChange={handleChange} required maxLength={2000} placeholder={tp("contact", "messagePlaceholder")} rows={6} className="mt-2" />
                   </div>
                   <Button type="submit" size="lg" className="w-full">{tp("contact", "sendButton")}</Button>
                 </form>

@@ -259,7 +259,7 @@ const Index = () => {
                 { icon: Truck, title: stripEmoji(t("home.fastDelivery")), text: t("home.fastDeliveryText") },
                 { icon: BadgeCheck, title: stripEmoji(t("home.originalProducts")), text: t("home.originalProductsText") },
               ].map(({ icon: Icon, title, text }) => (
-                <li key={title} className="flex items-center gap-3 py-3.5 md:flex-col md:px-6 md:py-6 md:text-center">
+                <li key={title} className="flex flex-col items-center gap-2 px-6 py-4 text-center md:gap-3 md:py-6">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-background text-primary">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </span>
