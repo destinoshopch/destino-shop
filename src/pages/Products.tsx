@@ -47,6 +47,7 @@ const useDynamicCategories = (products: ShopifyProduct[]) => {
 };
 const PAGE_SIZE = 24;
 const NO_PRODUCTS: ShopifyProduct[] = [];
+const normalizeSearch = (value: string) => value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
 const Products = () => {
   const [searchParams] = useSearchParams();
@@ -97,8 +98,8 @@ const Products = () => {
     // Search filter
     if (searchTerm) {
       result = result.filter((product) =>
-        product.node.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        product.node.description.toLowerCase().includes(searchTerm.toLowerCase())
+        normalizeSearch(product.node.title).includes(normalizeSearch(searchTerm)) ||
+        normalizeSearch(product.node.description).includes(normalizeSearch(searchTerm))
       );
     }
 
