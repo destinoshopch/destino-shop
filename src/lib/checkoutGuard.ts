@@ -16,6 +16,7 @@ export const MAX_CART_LINES = 40;
 const VARIANT_ID = /^gid:\/\/shopify\/ProductVariant\/\d+$/;
 const CHECKOUT_HOSTS = new Set([
   SHOPIFY_STORE_DOMAIN,
+  "checkout.destinoshop.ch",
   "checkout.shopify.com",
   "shop.app",
 ]);
