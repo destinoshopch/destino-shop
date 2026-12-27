@@ -19,7 +19,7 @@ export const Footer = () => {
         <div className="mx-auto grid w-full min-w-0 max-w-6xl grid-cols-2 gap-x-5 gap-y-8 text-center sm:gap-x-8 sm:gap-y-10 md:grid-cols-4 md:gap-x-6 md:gap-y-8 md:text-left lg:gap-x-10 xl:gap-x-12">
           <div className="col-span-2 flex flex-col items-center gap-3 md:col-span-1 md:items-start md:gap-4">
             <Link to="/" className="flex items-center">
-              <img src={logo} alt="Destino Shop" className="h-16 w-auto sm:h-20 md:h-[4.5rem] lg:h-24" />
+              <img src={logo} alt="Destino Shop" className="h-24 w-auto sm:h-28 md:h-28 lg:h-32" />
             </Link>
             <p className="max-w-xs text-sm leading-relaxed text-muted-foreground md:max-w-none">
               {tp("footerExtra", "description")}
@@ -50,7 +50,7 @@ export const Footer = () => {
           </div>
 
           <div className="min-w-0 text-center md:text-left">
-            <h3 className="mb-3 text-sm font-semibold tracking-tight sm:text-base md:mb-4">{t("footer.quickLinks")}</h3>
+            <h3 className="mb-3 text-sm font-semibold tracking-tight md:mb-4 md:text-[0.9375rem]">{t("footer.quickLinks")}</h3>
             <ul className="space-y-2 text-sm">
               <li>
                 <Link to="/" className={footerLinkClass}>
@@ -76,7 +76,7 @@ export const Footer = () => {
           </div>
 
           <div className="min-w-0 text-center md:text-left">
-            <h3 className="mb-3 text-sm font-semibold tracking-tight sm:text-base md:mb-4">{t("footer.policies")}</h3>
+            <h3 className="mb-3 text-sm font-semibold tracking-tight md:mb-4 md:text-[0.9375rem]">{t("footer.policies")}</h3>
             <ul className="space-y-2 text-sm">
               <li>
                 <Link to="/privacidade" className={footerLinkClass}>
@@ -117,7 +117,7 @@ export const Footer = () => {
           </div>
 
           <div className="col-span-2 min-w-0 overflow-hidden md:col-span-1">
-            <h3 className="mb-3 text-sm font-semibold tracking-tight sm:text-base md:mb-4">{t("footer.contact")}</h3>
+            <h3 className="mb-3 text-sm font-semibold tracking-tight md:mb-4 md:text-[0.9375rem]">{t("footer.contact")}</h3>
             <ul className="space-y-2.5 text-sm">
               <li className="flex items-start justify-center gap-2 md:justify-start">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />

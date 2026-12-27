@@ -38,6 +38,9 @@ import { useTranslation } from "@/lib/translations";
 import { activeCategories, categoryPath, useCatalogProducts, type CategorySlug } from "@/lib/catalog";
 import { useUi } from "@/lib/uiCopy";
 
+const desktopNavBtnClass =
+  "h-9 whitespace-nowrap px-2 text-[0.8125rem] xl:h-10 xl:px-3 xl:text-sm 2xl:px-3.5 2xl:text-[0.9375rem]";
+
 const categoryIcons: Partial<Record<CategorySlug, LucideIcon>> = {
   mercearia: Apple,
   "graos-e-farinhas": Wheat,
@@ -73,21 +76,21 @@ export const Header = () => {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-      <div className="container-shop flex h-14 min-h-14 min-w-0 items-center gap-2 sm:h-16 sm:min-h-16 sm:gap-3 lg:h-[4.75rem] lg:gap-5 xl:gap-7 2xl:gap-8">
+      <div className="container-shop flex h-14 min-h-14 min-w-0 items-center gap-2 sm:h-16 sm:min-h-16 sm:gap-3 lg:h-16 lg:gap-3 xl:h-[4.5rem] xl:gap-5 2xl:h-[4.75rem] 2xl:gap-6">
         <Link to="/" className="mr-auto flex shrink-0 items-center lg:mr-0" aria-label="Destino Shop">
-          <img src={logo} alt="Destino Shop" className="h-12 w-auto sm:h-14 lg:h-[4.25rem]" />
+          <img src={logo} alt="Destino Shop" className="h-[3.25rem] w-auto sm:h-[3.75rem] lg:h-14 xl:h-[3.75rem] 2xl:h-16" />
         </Link>
 
-        <nav className="hidden items-center lg:flex lg:gap-0.5 xl:gap-1 2xl:gap-1.5" aria-label={ui.categories}>
-          <Button variant="ghost" className="h-10 px-2.5 text-sm xl:px-3.5 xl:text-[0.95rem]" asChild>
+        <nav className="hidden items-center lg:flex lg:gap-0 xl:gap-0.5 2xl:gap-1" aria-label={ui.categories}>
+          <Button variant="ghost" className={desktopNavBtnClass} asChild>
             <Link to="/">{t("nav.home")}</Link>
           </Button>
-          <Button variant="ghost" className="h-10 px-2.5 text-sm xl:px-3.5 xl:text-[0.95rem]" asChild>
+          <Button variant="ghost" className={desktopNavBtnClass} asChild>
             <Link to="/produtos">{ui.allProducts}</Link>
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="h-10 gap-1 px-2.5 text-sm xl:px-3.5 xl:text-[0.95rem]">
+              <Button variant="ghost" className={`${desktopNavBtnClass} gap-1`}>
                 {ui.categories}
                 <ChevronDown className="h-4 w-4 opacity-70" />
               </Button>
@@ -107,9 +110,9 @@ export const Header = () => {
               })}
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button variant="ghost" className="h-10 px-2.5 text-sm xl:px-3.5 xl:text-[0.95rem]" asChild>
-            <Link to="/foods" className="gap-2">
-              <UtensilsCrossed className="h-4 w-4" />
+          <Button variant="ghost" className={desktopNavBtnClass} asChild>
+            <Link to="/foods" className="gap-1.5 xl:gap-2">
+              <UtensilsCrossed className="hidden h-4 w-4 xl:block" />
               {ui.foods}
             </Link>
           </Button>
@@ -118,7 +121,7 @@ export const Header = () => {
         <div className="hidden min-w-0 flex-1 lg:flex">
           <form
             onSubmit={submitSearch}
-            className="flex h-11 w-full min-w-[12rem] items-center rounded-full border bg-secondary/50 pl-4 pr-2 xl:h-12"
+            className="flex h-10 w-full min-w-0 items-center rounded-full border bg-secondary/50 pl-3.5 pr-2 xl:h-11 xl:pl-4 2xl:h-12"
             role="search"
           >
             <label className="relative min-w-0 flex-1">
@@ -128,13 +131,13 @@ export const Header = () => {
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={ui.searchPlaceholder}
-                className="h-10 border-0 bg-transparent pl-7 shadow-none focus-visible:ring-0 xl:h-11"
+                className="h-9 border-0 bg-transparent pl-7 text-sm shadow-none placeholder:text-muted-foreground focus-visible:ring-0 xl:h-10 xl:text-[0.9375rem] 2xl:h-11"
               />
             </label>
           </form>
         </div>
 
-        <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1 lg:ml-0 lg:gap-2">
+        <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1 lg:ml-0 lg:gap-1.5 xl:gap-2">
           <div className="lg:hidden">
             <HeaderLanguageSelector />
           </div>

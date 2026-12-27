@@ -76,7 +76,7 @@ export const RelatedProducts = ({ currentProductHandle, productType }: RelatedPr
     return (
       <section className="border-t section-pad-y">
         <div className="container-shop">
-          <h2 className="mb-6 text-xl font-bold md:mb-8 md:text-2xl">{t("productDetail.relatedProducts")}</h2>
+          <h2 className="heading-section mb-6 md:mb-8">{t("productDetail.relatedProducts")}</h2>
           <div className={productGridFullClass}>
             {[...Array(4)].map((_, i) => (
               <div key={i} className="space-y-3">
@@ -98,7 +98,7 @@ export const RelatedProducts = ({ currentProductHandle, productType }: RelatedPr
   return (
     <section className="border-t bg-secondary/20 section-pad-y">
       <div className="container-shop">
-        <h2 className="mb-6 text-center text-xl font-bold md:mb-8 md:text-2xl">
+        <h2 className="heading-section mb-6 text-center md:mb-8">
           {t("productDetail.relatedProducts")}
         </h2>
         
@@ -122,7 +122,7 @@ export const RelatedProducts = ({ currentProductHandle, productType }: RelatedPr
 
               return (
                 <CarouselItem key={node.id} className={productCarouselBasisClass}>
-                  <Card className="group h-full overflow-hidden rounded-2xl border bg-card shadow-sm">
+                  <Card className="group flex h-full flex-col overflow-hidden rounded-2xl border bg-card shadow-sm">
                     <Link to={`/produto/${node.handle}`}>
                       <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-secondary/30 to-secondary/10">
                         {image ? (
@@ -147,15 +147,15 @@ export const RelatedProducts = ({ currentProductHandle, productType }: RelatedPr
                       </div>
                     </Link>
 
-                    <CardContent className="p-3 space-y-1">
+                    <CardContent className="flex flex-1 flex-col gap-1.5 p-3 sm:p-3.5 md:p-4">
                       <Link to={`/produto/${node.handle}`}>
-                        <h3 className="font-semibold text-sm line-clamp-2 group-hover:text-primary transition-colors min-h-[2.5rem]">
+                        <h3 className="heading-card line-clamp-2 min-h-[2.7em] transition-colors group-hover:text-primary">
                           {node.title}
                         </h3>
                       </Link>
-                      <p className="flex flex-nowrap items-baseline gap-2 whitespace-nowrap text-lg font-bold text-foreground">
+                      <p className="mt-auto flex flex-nowrap items-baseline gap-2 whitespace-nowrap text-price text-foreground">
                         {showCompare && (
-                          <span className="text-xs font-normal text-muted-foreground line-through">
+                          <span className="text-xs font-normal tracking-normal text-muted-foreground line-through">
                             {formatMoney(compareAmount, compare?.currencyCode || price.currencyCode)}
                           </span>
                         )}
@@ -163,12 +163,12 @@ export const RelatedProducts = ({ currentProductHandle, productType }: RelatedPr
                       </p>
                     </CardContent>
 
-                    <CardFooter className="p-3 pt-0">
+                    <CardFooter className="p-3 pt-0 sm:p-3.5 sm:pt-0 md:p-4 md:pt-0">
                       <Button
                         onClick={(e) => handleAddToCart(product, e)}
                         variant="outline"
                         size="sm"
-                        className="h-9 w-full border-foreground/15 px-3 text-xs font-medium shadow-none hover:border-primary hover:bg-primary hover:text-primary-foreground"
+                        className="h-10 w-full border-foreground/15 px-3 text-sm font-medium shadow-none hover:border-primary hover:bg-primary hover:text-primary-foreground"
                         disabled={!defaultVariant?.availableForSale}
                       >
                         <ShoppingCart />

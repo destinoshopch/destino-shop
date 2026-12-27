@@ -121,28 +121,29 @@ const CategoryMosaic = ({
   if (categories.length === 0) return null;
 
   return (
-    <div className="shop-bleed-x flex gap-3 overflow-x-auto pb-2 scrollbar-hide snap-x snap-mandatory md:gap-4 md:pb-4">
+    <div className="shop-bleed-x flex gap-4 overflow-x-auto pb-2 scrollbar-hide snap-x snap-mandatory md:gap-5 md:pb-4">
       {categories.map((category) => (
         <Link
           key={category.slug}
           to={categoryPath(category.slug)}
-          className="group relative h-32 w-[min(72vw,14rem)] shrink-0 snap-start overflow-hidden rounded-xl bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:h-36 md:w-52 md:rounded-2xl lg:w-56"
+          className="group flex w-[7.75rem] shrink-0 snap-start flex-col items-center gap-2 text-center focus-visible:outline-none sm:w-32 md:w-36 lg:w-40"
         >
-          <img
-            src={imageFor(category.slug)}
-            alt=""
-            loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-            style={{
-              objectPosition:
-                CATEGORY_IMAGE_OBJECT_POSITION[category.slug] ?? "center",
-            }}
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/10" />
-          <div className="absolute inset-x-0 bottom-0 px-2.5 py-2 text-white md:p-3">
-            <h3 className="text-xs font-semibold leading-tight md:text-sm">{labelFor(category.slug)}</h3>
-            <p className="mt-0.5 text-[11px] text-white/80 md:text-xs">{countLabel(category.count)}</p>
-          </div>
+          <span className="relative block aspect-square w-full overflow-hidden rounded-full bg-secondary ring-offset-background group-focus-visible:ring-2 group-focus-visible:ring-ring">
+            <img
+              src={imageFor(category.slug)}
+              alt=""
+              loading="lazy"
+              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+              style={{
+                objectPosition:
+                  CATEGORY_IMAGE_OBJECT_POSITION[category.slug] ?? "center",
+              }}
+            />
+          </span>
+          <span className="min-w-0 px-0.5">
+            <h3 className="heading-card leading-tight text-foreground group-hover:text-primary">{labelFor(category.slug)}</h3>
+            <p className="mt-1 text-[11px] leading-none text-muted-foreground md:text-xs">{countLabel(category.count)}</p>
+          </span>
         </Link>
       ))}
     </div>
@@ -163,9 +164,9 @@ const HOME_HIDDEN_CATEGORY_CAROUSELS: ReadonlySet<CategorySlug> = new Set([
 const HomeAboutSection = () => {
   const { t } = useTranslation();
   return (
-    <section className="border-t py-10 md:py-14">
+    <section className="border-t section-pad-y">
       <div className="container-shop">
-        <div className="grid items-center gap-5 rounded-[2rem] border bg-background p-3 shadow-sm sm:p-4 md:grid-cols-2 md:gap-8 md:p-6 lg:gap-12 lg:p-8">
+        <div className="grid items-center gap-5 rounded-[2rem] border bg-background p-3 shadow-sm sm:p-4 md:grid-cols-2 md:gap-8 md:p-6 lg:gap-10 lg:p-8">
           <div>
             <img
               src={aboutHomeProducts}
@@ -178,8 +179,8 @@ const HomeAboutSection = () => {
               <img src={flagBrazil} alt="" className="h-3.5 w-5 rounded-sm object-cover" />
               Destino Shop
             </p>
-            <h2 className="mt-3 text-2xl font-semibold leading-tight sm:text-3xl">{t("home.aboutTitle")}</h2>
-            <div className="mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground md:text-base">
+            <h2 className="heading-section mt-3 sm:text-[1.75rem]">{t("home.aboutTitle")}</h2>
+            <div className="text-lead mt-4 max-w-xl text-muted-foreground">
               <p>{t("home.aboutText1")}</p>
             </div>
             <div className="mt-6 flex w-full justify-center md:justify-start">
@@ -202,20 +203,23 @@ const HomeBenefitsStrip = () => {
   const paymentMethodsList = usePaymentMethodsList();
   return (
     <section className="border-y bg-secondary/70">
-      <div className="container-shop">
-        <ul className="grid grid-cols-1 divide-y divide-border md:grid-cols-3 md:divide-x md:divide-y-0">
+      <div className="container-shop py-4 md:py-6">
+        <ul className="grid grid-cols-1 gap-3 md:grid-cols-3 md:gap-4">
           {[
             { icon: ShieldCheck, title: stripEmoji(t("home.securePayment")), text: paymentMethodsList },
             { icon: Truck, title: stripEmoji(t("home.fastDelivery")), text: t("home.fastDeliveryText") },
             { icon: BadgeCheck, title: stripEmoji(t("home.originalProducts")), text: t("home.originalProductsText") },
           ].map(({ icon: Icon, title, text }) => (
-            <li key={title} className="flex flex-col items-center gap-2 px-6 py-4 text-center md:gap-3 md:py-6">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-background text-primary">
+            <li
+              key={title}
+              className="flex items-start gap-3 rounded-2xl border border-border/70 bg-background/80 px-4 py-3.5 shadow-sm md:items-center md:gap-3.5 md:px-5 md:py-4"
+            >
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-secondary text-primary">
                 <Icon className="h-5 w-5" aria-hidden="true" />
               </span>
               <div className="min-w-0">
-                <h3 className="text-sm font-semibold">{title}</h3>
-                <p className="text-xs leading-relaxed text-muted-foreground md:text-sm">{text}</p>
+                <h3 className="text-sm font-semibold leading-snug md:text-[0.9375rem]">{title}</h3>
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground md:text-sm">{text}</p>
               </div>
             </li>
           ))}
@@ -235,10 +239,10 @@ const HomeContactBanner = () => {
         className="absolute inset-0 h-full w-full object-cover object-bottom"
       />
       <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/35 to-black/10" />
-      <div className="container-shop relative py-10 md:py-14">
-        <div className="mx-auto flex max-w-3xl flex-col items-center gap-4 text-center md:max-w-none md:flex-row md:justify-between md:pr-24 md:text-left">
+      <div className="container-shop relative py-10 md:py-12 lg:py-14">
+        <div className="mx-auto flex max-w-3xl flex-col items-center gap-5 text-center md:max-w-none md:flex-row md:justify-between md:gap-8 md:pr-16 md:text-left lg:pr-24">
           <div>
-            <h2 className="whitespace-pre-line text-3xl font-bold leading-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)] md:whitespace-normal md:text-4xl">
+            <h2 className="whitespace-pre-line text-[clamp(1.5rem,1.2rem+1.1vw,2.35rem)] font-semibold leading-tight tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)] md:whitespace-normal">
               {ui.contactTitle}
             </h2>
             <p className="mt-3 max-w-xl text-base font-semibold leading-snug text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.4)] md:text-lg">
@@ -282,7 +286,7 @@ const Index = () => {
       <Header />
       
       <main id="conteudo" className="flex-1">
-        <section className="relative h-[min(82vh,720px)] min-h-[28rem] max-h-[720px] overflow-hidden sm:min-h-[32.5rem]">
+        <section className="relative h-[min(82vh,720px)] min-h-[28rem] max-h-[720px] overflow-hidden sm:min-h-[32.5rem] md:h-[min(76vh,680px)] md:max-h-[680px]">
           <picture>
             <source media="(min-width: 768px)" srcSet={heroBannerDesktop} />
             <img
@@ -295,18 +299,18 @@ const Index = () => {
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/10 md:bg-[linear-gradient(to_left,rgb(0_0_0/0.78)_0%,rgb(0_0_0/0.45)_28%,rgb(0_0_0/0.12)_52%,transparent_70%)]" />
           <div className="absolute inset-0 flex items-end md:items-center">
             <div className="container-shop flex w-full justify-center pb-8 md:justify-end md:pb-0">
-              <div className="max-w-xl text-center text-white md:mr-20 md:text-right lg:mr-40">
+              <div className="max-w-xl text-center text-white md:mr-16 md:max-w-lg md:text-right lg:mr-28 xl:mr-36">
                 <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-white/80">Destino Shop</p>
-                <h1 className="text-balance text-4xl font-semibold leading-[1.08] sm:text-5xl md:text-6xl">
+                <h1 className="heading-display text-white">
                   {t("home.heroBanner1Title")}
                 </h1>
-                <p className="mx-auto mt-4 max-w-md text-balance text-base leading-relaxed text-white/90 sm:text-lg md:ml-auto md:mr-0 md:text-xl">
+                <p className="text-lead mx-auto mt-4 max-w-md text-balance text-white/90 md:ml-auto md:mr-0">
                   {t("home.heroBanner1Subtitle")}
                 </p>
-                <div className="mt-6 flex justify-center md:justify-end">
+                <div className="mt-6 flex justify-center md:mt-7 md:justify-end">
                   <Button
                     size="lg"
-                    className="h-12 min-w-0 rounded-full px-6 text-base shadow-lg shadow-black/25 sm:h-14 sm:min-w-64 sm:px-8"
+                    className="h-12 min-w-0 rounded-full px-6 text-base shadow-lg shadow-black/25 sm:h-[3.25rem] sm:min-w-60 sm:px-8"
                     asChild
                   >
                     <Link to="/produtos">
@@ -335,15 +339,15 @@ const Index = () => {
             <div className="flex justify-center border-t py-16">
               <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
-            <section className="border-t bg-white py-8 md:py-12">
+            <section className="border-t bg-white section-pad-y">
               <div className="container-shop">
                 <div className="mb-4 h-8 w-48 animate-pulse rounded-lg bg-secondary" />
-                <div className="shop-bleed-x flex gap-3 overflow-hidden md:gap-4">
+                <div className="shop-bleed-x flex gap-4 overflow-hidden md:gap-5">
                   {[0, 1, 2, 3, 4].map((item) => (
-                    <div
-                      key={item}
-                      className="h-32 w-[min(72vw,14rem)] shrink-0 animate-pulse rounded-xl bg-secondary md:h-36 md:w-52 lg:w-56"
-                    />
+                    <div key={item} className="flex w-[7.75rem] shrink-0 flex-col items-center gap-2 sm:w-32 md:w-36 lg:w-40">
+                      <div className="aspect-square w-full animate-pulse rounded-full bg-secondary" />
+                      <div className="h-4 w-20 animate-pulse rounded bg-secondary" />
+                    </div>
                   ))}
                 </div>
               </div>
@@ -365,15 +369,9 @@ const Index = () => {
           </section>
         ) : (
           <>
-            <section className="border-t bg-white py-8 md:py-12">
+            <section className="border-t bg-white section-pad-y">
               <div className="container-shop">
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                  <h2 className="text-lg font-semibold sm:text-xl md:text-2xl">{t("home.categoriesTitle")}</h2>
-                  <Link to="/produtos" className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-primary">
-                    {ui.allProducts}
-                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                </div>
+                <h2 className="heading-section mb-5 text-center md:mb-6">{t("home.categoriesTitle")}</h2>
                 <CategoryMosaic
                   categories={categories.map((category) => ({
                     slug: category.slug,
@@ -386,9 +384,9 @@ const Index = () => {
               </div>
             </section>
 
-            <section className="border-t bg-secondary/20 py-10">
+            <section className="border-t bg-secondary/20 section-pad-y">
               <div className="container-shop">
-                <h2 className="mb-5 text-center text-lg font-semibold sm:text-xl md:text-2xl">{ui.availableNow}</h2>
+                <h2 className="heading-section mb-5 text-center md:mb-6">{ui.availableNow}</h2>
                 <ProductCarousel products={shuffledAvailable} title={ui.availableNow} />
                 <div className="mt-6 text-center">
                   <Button size="lg" className="min-w-56" asChild>
@@ -427,15 +425,15 @@ const Index = () => {
                   {aboutAbove ? <HomeAboutSection /> : null}
                   {benefitsAbove ? <HomeBenefitsStrip /> : null}
                   {contactAbove ? <HomeContactBanner /> : null}
-                  <section className="border-t py-10">
+                  <section className="border-t section-pad-y">
                     <div className="container-shop">
-                      <div className="mb-5 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-                        <h2 className="max-w-full text-lg font-semibold sm:whitespace-nowrap sm:text-xl md:text-2xl">
+                      <div className="mb-5 flex items-center justify-between gap-3 md:mb-6">
+                        <h2 className="heading-section min-w-0">
                           {ui.categoryNames[category.slug]}
                         </h2>
                         <Link
                           to={categoryPath(category.slug)}
-                          className="inline-flex shrink-0 items-center gap-1 self-start text-sm font-medium text-primary sm:self-auto"
+                          className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-primary"
                         >
                           {t("home.viewMore")}
                           <ChevronRight className="h-4 w-4" aria-hidden="true" />

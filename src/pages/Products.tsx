@@ -236,18 +236,18 @@ const Products = () => {
       <Header />
 
       <main id="conteudo" className="flex-1">
-        <section className="relative overflow-hidden border-b py-6 md:py-10">
+        <section className="relative overflow-hidden border-b py-7 md:py-10">
           <img
             src={productsHeaderBg}
             alt=""
             className="absolute inset-0 h-full w-full object-cover object-right object-top md:object-center md:object-top"
           />
           <div className="container-shop relative">
-            <h1 className="text-center text-2xl font-bold text-foreground md:text-3xl">{pageTitle}</h1>
+            <h1 className="heading-page text-center text-foreground">{pageTitle}</h1>
           </div>
         </section>
 
-        <section className="py-6">
+        <section className="py-6 md:py-8">
           <div className="container-shop">
             <div className="mb-6 flex flex-col gap-3 md:flex-row">
               <div className="flex min-w-0 flex-1 items-center gap-2">
@@ -328,7 +328,7 @@ const Products = () => {
                 ) : isError || products.length === 0 ? (
                   <div className="rounded-lg bg-secondary/30 py-16 text-center">
                     <Package className="mx-auto mb-4 h-16 w-16 text-muted-foreground" />
-                    <h2 className="mb-2 text-2xl font-semibold">{isError ? ui.loadError : t("products.noProducts")}</h2>
+                    <h2 className="heading-section mb-2">{isError ? ui.loadError : t("products.noProducts")}</h2>
                     {isError && (
                       <Button className="mt-4" onClick={() => refetch()}>
                         {ui.retry}

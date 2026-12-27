@@ -14,7 +14,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { LanguageFlag } from "@/components/LanguageFlag";
 
-const sectionTitle = "text-2xl font-bold tracking-tight text-foreground md:text-3xl";
+const sectionTitle = "heading-section text-foreground md:text-[1.75rem]";
 
 const Foods = () => {
   const { t } = useTranslation();
@@ -77,7 +77,7 @@ const Foods = () => {
       <Header />
 
       <main id="conteudo" className="flex-1">
-      <section className="bg-gradient-to-b from-secondary/50 via-background to-background py-8 md:py-12">
+      <section className="bg-gradient-to-b from-secondary/50 via-background to-background section-pad-y">
         <div className="container-shop">
           <div className="mx-auto flex max-w-5xl flex-col items-center gap-5 text-center md:gap-6">
             <div className="inline-flex max-w-full items-center gap-2.5 rounded-full border border-primary/15 bg-background px-4 py-2 text-sm font-semibold text-primary shadow-sm">
@@ -104,12 +104,12 @@ const Foods = () => {
             </div>
 
             <div className="flex w-full flex-col items-center gap-4">
-              <h1 className="max-w-full text-balance text-[clamp(1.15rem,4.6vw,3rem)] font-bold leading-tight tracking-tight text-foreground">
+              <h1 className="heading-page max-w-full text-foreground">
                 {t("foods.heroTitle")}{" "}
                 <span className="text-primary">{t("foods.heroSubtitle")}</span>
               </h1>
 
-              <p className="mx-auto max-w-2xl text-base text-muted-foreground md:text-lg">
+              <p className="text-lead mx-auto max-w-2xl text-muted-foreground">
                 {t("foods.heroDescription")}
               </p>
 
@@ -128,17 +128,17 @@ const Foods = () => {
         </div>
       </section>
 
-      <section className="bg-white py-10 md:py-14">
+      <section className="bg-white section-pad-y">
         <div className="container-shop">
           <div className="mx-auto flex max-w-3xl flex-col items-center gap-3 text-center">
             <h2 className={sectionTitle}>{t("foods.snacksTitle")}</h2>
-            <p className="max-w-2xl text-muted-foreground">{t("foods.snacksText")}</p>
+            <p className="text-lead max-w-2xl text-muted-foreground">{t("foods.snacksText")}</p>
             <p className="text-base font-semibold text-primary md:text-lg">{t("foods.snacksHighlight")}</p>
           </div>
         </div>
       </section>
 
-      <section className="bg-secondary/40 py-10 md:py-14">
+      <section className="bg-secondary/40 section-pad-y">
         <div className="container-shop">
           <div className="mb-6 text-center md:mb-8">
             <div className="mb-3 inline-flex items-center gap-2 text-primary">
@@ -169,7 +169,7 @@ const Foods = () => {
         </div>
       </section>
 
-      <section className="bg-white py-10 md:py-14">
+      <section className="bg-white section-pad-y">
         <div className="container-shop">
           <div className="mx-auto max-w-xl text-center">
             <h2 className={sectionTitle}>{t("foods.addressTitle")}</h2>
@@ -192,11 +192,11 @@ const Foods = () => {
         </div>
       </section>
 
-      <section className="bg-secondary/40 py-10 md:py-14">
+      <section className="bg-secondary/40 section-pad-y">
         <div className="container-shop">
           <div className="mx-auto mb-6 max-w-3xl text-center md:mb-8">
             <h2 className={sectionTitle}>{t("foods.salgadosTitle")}</h2>
-            <p className="mx-auto mt-3 max-w-2xl text-muted-foreground">{t("foods.salgadosText")}</p>
+            <p className="text-lead mx-auto mt-3 max-w-2xl text-muted-foreground">{t("foods.salgadosText")}</p>
           </div>
 
           <div className="mb-8 grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-3">
@@ -216,7 +216,7 @@ const Foods = () => {
         </div>
       </section>
 
-      <section className="border-t bg-white py-10 md:py-14">
+      <section className="border-t bg-white section-pad-y">
         <div className="container-shop">
           <div className="mx-auto max-w-2xl rounded-[2rem] border bg-background p-6 text-center shadow-sm sm:p-8">
             <div className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-background px-4 py-2 text-sm font-semibold text-primary shadow-sm">
@@ -225,7 +225,7 @@ const Foods = () => {
             </div>
 
             <h2 className={`${sectionTitle} mt-4`}>{t("foods.contactTitle")}</h2>
-            <p className="mx-auto mt-3 max-w-lg text-muted-foreground">{t("foods.contactText")}</p>
+            <p className="text-lead mx-auto mt-3 max-w-lg text-muted-foreground">{t("foods.contactText")}</p>
 
             <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
               <Button size="lg" onClick={() => openWhatsApp(t("foods.whatsappOrder"))}>

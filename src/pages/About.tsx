@@ -13,15 +13,15 @@ const About = () => {
       <main className="flex-1">
         <section className="border-b bg-gradient-subtle section-pad-y">
           <div className="container-shop">
-            <h1 className="text-balance text-center text-3xl font-bold sm:text-4xl md:text-5xl lg:text-6xl">{tp("about", "title")}</h1>
-            <p className="mx-auto mt-4 max-w-3xl text-center text-base text-muted-foreground sm:text-lg md:mt-6 md:text-xl">{tp("about", "subtitle")}</p>
+            <h1 className="heading-page text-center">{tp("about", "title")}</h1>
+            <p className="text-lead mx-auto mt-4 max-w-3xl text-center text-muted-foreground md:mt-5">{tp("about", "subtitle")}</p>
           </div>
         </section>
 
         <section className="section-pad-y">
           <div className="container-shop">
-            <div className="max-w-4xl mx-auto space-y-6 text-lg text-muted-foreground">
-              <p className="text-xl leading-relaxed">{tp("about", "story1")}</p>
+            <div className="mx-auto max-w-4xl space-y-5 text-lead text-muted-foreground">
+              <p className="text-[1.0625rem] leading-relaxed md:text-lg">{tp("about", "story1")}</p>
               <p className="leading-relaxed">{tp("about", "story2")}</p>
               <p className="leading-relaxed">{tp("about", "story3")}</p>
             </div>
@@ -30,26 +30,26 @@ const About = () => {
 
         <section className="bg-secondary/20 section-pad-y">
           <div className="container-shop">
-            <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-3">
-              <div className="text-center space-y-4">
-                <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto">
-                  <Target className="h-8 w-8 text-primary" />
+            <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-3 md:gap-10">
+              <div className="space-y-3 text-center md:space-y-4">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 md:h-16 md:w-16">
+                  <Target className="h-7 w-7 text-primary md:h-8 md:w-8" />
                 </div>
-                <h2 className="text-2xl font-bold">{tp("about", "missionTitle")}</h2>
-                <p className="text-muted-foreground">{tp("about", "missionText")}</p>
+                <h2 className="heading-section">{tp("about", "missionTitle")}</h2>
+                <p className="text-sm leading-relaxed text-muted-foreground md:text-base">{tp("about", "missionText")}</p>
               </div>
-              <div className="text-center space-y-4">
-                <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto">
-                  <Eye className="h-8 w-8 text-primary" />
+              <div className="space-y-3 text-center md:space-y-4">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 md:h-16 md:w-16">
+                  <Eye className="h-7 w-7 text-primary md:h-8 md:w-8" />
                 </div>
-                <h2 className="text-2xl font-bold">{tp("about", "visionTitle")}</h2>
-                <p className="text-muted-foreground">{tp("about", "visionText")}</p>
+                <h2 className="heading-section">{tp("about", "visionTitle")}</h2>
+                <p className="text-sm leading-relaxed text-muted-foreground md:text-base">{tp("about", "visionText")}</p>
               </div>
-              <div className="text-center space-y-4">
-                <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto">
-                  <Heart className="h-8 w-8 text-primary" />
+              <div className="space-y-3 text-center md:space-y-4">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 md:h-16 md:w-16">
+                  <Heart className="h-7 w-7 text-primary md:h-8 md:w-8" />
                 </div>
-                <h2 className="text-2xl font-bold">{tp("about", "valuesTitle")}</h2>
+                <h2 className="heading-section">{tp("about", "valuesTitle")}</h2>
                 <ul className="text-muted-foreground space-y-2">
                   <li><span className="font-semibold text-foreground">{tp("about", "faith")}:</span> {tp("about", "faithDesc")}</li>
                   <li><span className="font-semibold text-foreground">{tp("about", "quality")}:</span> {tp("about", "qualityDesc")}</li>
@@ -63,16 +63,16 @@ const About = () => {
           </div>
         </section>
 
-        <section className="py-16">
+        <section className="section-pad-y">
           <div className="container-shop">
-            <h2 className="mb-8 text-center text-2xl font-bold sm:mb-12 sm:text-3xl md:text-4xl">{tp("about", "specialTitle")}</h2>
-            <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+            <h2 className="heading-page mb-8 text-center md:mb-10">{tp("about", "specialTitle")}</h2>
+            <div className="mx-auto grid max-w-5xl gap-6 md:grid-cols-2 md:gap-8">
               {[1, 2, 3, 4].map((i) => (
                 <div key={i} className="flex gap-4">
-                  <Sparkles className="h-6 w-6 text-primary flex-shrink-0 mt-1" />
+                  <Sparkles className="mt-1 h-5 w-5 flex-shrink-0 text-primary md:h-6 md:w-6" />
                   <div>
-                    <h3 className="font-semibold text-lg mb-2">{tp("about", `special${i}Title`)}</h3>
-                    <p className="text-muted-foreground">{tp("about", `special${i}Text`)}</p>
+                    <h3 className="mb-2 text-base font-semibold md:text-lg">{tp("about", `special${i}Title`)}</h3>
+                    <p className="text-sm leading-relaxed text-muted-foreground md:text-base">{tp("about", `special${i}Text`)}</p>
                   </div>
                 </div>
               ))}
@@ -80,10 +80,10 @@ const About = () => {
           </div>
         </section>
 
-        <section className="py-16 bg-gradient-primary text-primary-foreground">
+        <section className="section-pad-y bg-gradient-primary text-primary-foreground">
           <div className="container-shop text-center">
-            <h2 className="mb-4 text-2xl font-bold sm:text-3xl md:text-4xl">{tp("about", "ctaTitle")}</h2>
-            <p className="mb-8 text-base opacity-90 sm:text-lg md:text-xl">{tp("about", "ctaText")}</p>
+            <h2 className="heading-page mb-4">{tp("about", "ctaTitle")}</h2>
+            <p className="text-lead mb-8 opacity-90">{tp("about", "ctaText")}</p>
           </div>
         </section>
       </main>

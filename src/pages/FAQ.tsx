@@ -15,22 +15,22 @@ const FAQ = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
-      <main className="flex-1 py-10 md:py-16">
+      <main className="flex-1 page-pad-y">
         <div className="container-shop">
-          <div className="max-w-3xl mx-auto">
-            <h1 className="mb-4 text-3xl font-bold md:text-4xl">{tp("faq", "title")}</h1>
-            <p className="text-muted-foreground mb-8 md:mb-12">{tp("faq", "subtitle")}</p>
-            <div className="space-y-6">
+          <div className="mx-auto max-w-3xl">
+            <h1 className="heading-page mb-3 md:mb-4">{tp("faq", "title")}</h1>
+            <p className="text-lead mb-8 text-muted-foreground md:mb-10">{tp("faq", "subtitle")}</p>
+            <div className="space-y-4 md:space-y-5">
               {faqs.map((faq, index) => (
-                <div key={index} className="bg-card p-6 rounded-lg border">
-                  <h2 className="font-semibold text-lg mb-3">{faq.question}</h2>
-                  <p className="text-muted-foreground">{faq.answer}</p>
+                <div key={index} className="rounded-2xl border bg-card p-5 md:p-6">
+                  <h2 className="mb-2 text-base font-semibold md:mb-3 md:text-lg">{faq.question}</h2>
+                  <p className="text-sm leading-relaxed text-muted-foreground md:text-base">{faq.answer}</p>
                 </div>
               ))}
             </div>
-            <div className="mt-12 p-6 bg-secondary/30 rounded-lg text-center">
-              <h3 className="font-semibold text-lg mb-2">{tp("faq", "stillQuestions")}</h3>
-              <p className="text-muted-foreground mb-4">{tp("faq", "stillQuestionsText")}</p>
+            <div className="mt-10 rounded-2xl bg-secondary/30 p-6 text-center md:mt-12">
+              <h3 className="mb-2 text-base font-semibold md:text-lg">{tp("faq", "stillQuestions")}</h3>
+              <p className="mb-4 text-sm text-muted-foreground md:text-base">{tp("faq", "stillQuestionsText")}</p>
               <a href="/contato" className="text-primary hover:underline font-medium">{tp("faq", "goToContact")}</a>
             </div>
           </div>

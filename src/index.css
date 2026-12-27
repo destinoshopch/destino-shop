@@ -42,6 +42,10 @@ All colors MUST be HSL.
     --ring: 1 93% 46%;
 
     --radius: 0.5rem;
+    --radius-card: 1rem;
+    --radius-panel: 1.5rem;
+    --control-h: 2.75rem;
+    --icon-md: 1.25rem;
 
     --gradient-primary: linear-gradient(180deg, hsl(1, 93%, 46%), hsl(1, 80%, 40%));
     --gradient-subtle: linear-gradient(180deg, hsl(0, 0%, 100%), hsl(23, 57%, 97%));
@@ -152,6 +156,51 @@ All colors MUST be HSL.
     padding-right: var(--shop-pad-x-end);
   }
 
+  .heading-display {
+    font-size: clamp(2.25rem, 1.45rem + 2.1vw, 3.25rem);
+    line-height: 1.12;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  .heading-page {
+    font-size: clamp(1.75rem, 1.35rem + 1.35vw, 2.5rem);
+    line-height: 1.18;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .heading-section {
+    font-size: clamp(1.125rem, 1.02rem + 0.45vw, 1.5rem);
+    line-height: 1.28;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
+  .heading-card {
+    font-size: clamp(0.875rem, 0.84rem + 0.15vw, 0.9375rem);
+    line-height: 1.35;
+    font-weight: 600;
+  }
+
+  .text-lead {
+    font-size: clamp(1rem, 0.94rem + 0.22vw, 1.125rem);
+    line-height: 1.6;
+  }
+
+  .text-price {
+    font-size: clamp(1rem, 0.94rem + 0.25vw, 1.125rem);
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
+  .page-pad-y {
+    padding-block: clamp(2.25rem, 1.7rem + 1.6vw, 3.75rem);
+  }
+
   .shop-bleed-x {
     margin-left: calc(-1 * var(--shop-pad-x, 1rem));
     margin-right: calc(-1 * var(--shop-pad-x-end, 1rem));
@@ -160,7 +209,7 @@ All colors MUST be HSL.
   }
 
   .section-pad-y {
-    @apply py-8 md:py-10 lg:py-12;
+    padding-block: clamp(2rem, 1.45rem + 1.5vw, 3.25rem);
   }
 
   .text-balance {
@@ -179,5 +228,19 @@ All colors MUST be HSL.
   .container-shop {
     --shop-pad-x: max(2rem, env(safe-area-inset-left, 0px));
     --shop-pad-x-end: max(2rem, env(safe-area-inset-right, 0px));
+  }
+}
+
+@media (min-width: 1280px) {
+  .container-shop {
+    max-width: 84rem;
+  }
+}
+
+@media (min-width: 1536px) {
+  .container-shop {
+    max-width: 90rem;
+    --shop-pad-x: max(2.25rem, env(safe-area-inset-left, 0px));
+    --shop-pad-x-end: max(2.25rem, env(safe-area-inset-right, 0px));
   }
 }

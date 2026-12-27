@@ -82,15 +82,15 @@ export const ProductCard = ({ product }: ProductCardProps) => {
         </div>
       </Link>
       
-      <CardContent className="flex-1 space-y-1 p-3">
+      <CardContent className="flex flex-1 flex-col gap-1.5 p-3 sm:p-3.5 md:p-4">
         <Link to={`/produto/${node.handle}`}>
-          <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-snug group-hover:text-primary">
+          <h3 className="heading-card line-clamp-2 min-h-[2.7em] group-hover:text-primary">
             {translatedTitle}
           </h3>
         </Link>
-        <p className="flex flex-nowrap items-baseline gap-2 whitespace-nowrap text-lg font-bold text-foreground">
+        <p className="mt-auto flex flex-nowrap items-baseline gap-2 whitespace-nowrap text-price text-foreground">
           {showCompare && (
-            <span className="text-xs font-normal text-muted-foreground line-through">
+            <span className="text-xs font-normal tracking-normal text-muted-foreground line-through">
               {formatMoney(compareAmount, compare?.currencyCode || price.currencyCode)}
             </span>
           )}
@@ -98,13 +98,13 @@ export const ProductCard = ({ product }: ProductCardProps) => {
         </p>
       </CardContent>
       
-      <CardFooter className="p-3 pt-0">
+      <CardFooter className="p-3 pt-0 sm:p-3.5 sm:pt-0 md:p-4 md:pt-0">
         {defaultVariant?.availableForSale ? (
           <Button
             onClick={handleAddToCart}
             variant="outline"
             size="sm"
-            className="h-9 w-full border-foreground/15 px-3 text-xs font-medium shadow-none hover:border-primary hover:bg-primary hover:text-primary-foreground"
+            className="h-10 w-full border-foreground/15 px-3 text-sm font-medium shadow-none hover:border-primary hover:bg-primary hover:text-primary-foreground"
           >
             <ShoppingCart />
             {t("cart.addToCart")}
@@ -113,7 +113,7 @@ export const ProductCard = ({ product }: ProductCardProps) => {
           <Button
             variant="outline"
             size="sm"
-            className="h-9 w-full cursor-not-allowed border-destructive/40 px-3 text-xs font-medium text-destructive opacity-60 shadow-none"
+            className="h-10 w-full cursor-not-allowed border-destructive/40 px-3 text-sm font-medium text-destructive opacity-60 shadow-none"
             disabled
           >
             {t("productDetail.outOfStock")}

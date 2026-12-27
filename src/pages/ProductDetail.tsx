@@ -147,7 +147,7 @@ const ProductDetail = () => {
         <Header />
         <main className="flex-1 py-12">
           <div className="container-shop text-center">
-            <h1 className="text-3xl font-bold mb-4">{t("productDetail.notFound")}</h1>
+            <h1 className="heading-page mb-4">{t("productDetail.notFound")}</h1>
             <Button asChild>
               <Link to="/produtos">{t("productDetail.backToProducts")}</Link>
             </Button>
@@ -245,7 +245,7 @@ const ProductDetail = () => {
 
             <div className="space-y-4 md:sticky md:top-24">
               <div className="space-y-2">
-                <h1 className="text-base font-semibold leading-snug tracking-tight text-balance text-foreground md:text-lg lg:text-xl">
+                <h1 className="heading-section text-balance text-foreground md:text-[1.375rem] lg:text-2xl">
                   {translatedTitle}
                 </h1>
                 <div className="flex flex-wrap items-center gap-2">
@@ -254,7 +254,7 @@ const ProductDetail = () => {
                       {formatMoney(selectedVariant.compareAtPrice.amount, selectedVariant.compareAtPrice.currencyCode)}
                     </span>
                   )}
-                  <span className="text-xl font-semibold text-foreground md:text-2xl">
+                  <span className="text-price text-xl text-foreground md:text-2xl">
                     {formatMoney(price, selectedVariant?.price?.currencyCode || currency)}
                   </span>
                   {selectedVariant?.availableForSale ? (
@@ -272,7 +272,7 @@ const ProductDetail = () => {
               {translatedDescription && (
                 <div className="space-y-1.5">
                   <h2 className="text-xs font-medium text-muted-foreground">{t("productDetail.description")}</h2>
-                  <p className="text-sm leading-relaxed text-foreground/80 text-balance">
+                  <p className="text-lead text-foreground/80 text-balance">
                     {translatedDescription}
                   </p>
                 </div>

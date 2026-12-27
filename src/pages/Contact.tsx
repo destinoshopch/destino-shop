@@ -39,8 +39,8 @@ const Contact = () => {
         <section className="bg-secondary section-pad-y">
           <div className="container-shop">
             <div className="mx-auto max-w-3xl text-center">
-              <h1 className="text-balance text-3xl font-bold sm:text-4xl md:text-5xl">{tp("contact", "title")}</h1>
-              <p className="mt-4 text-base text-muted-foreground sm:text-lg md:mt-6 md:text-xl">{tp("contact", "subtitle")}</p>
+              <h1 className="heading-page">{tp("contact", "title")}</h1>
+              <p className="text-lead mt-4 text-muted-foreground md:mt-5">{tp("contact", "subtitle")}</p>
             </div>
           </div>
         </section>
@@ -49,8 +49,8 @@ const Contact = () => {
           <div className="container-shop">
             <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-12">
               <div>
-                <h2 className="text-2xl font-bold mb-6">{tp("contact", "formTitle")}</h2>
-                <form onSubmit={handleSubmit} className="space-y-6">
+                <h2 className="heading-section mb-6">{tp("contact", "formTitle")}</h2>
+                <form onSubmit={handleSubmit} className="space-y-5">
                   <input
                     name="company"
                     value={formData.company}
@@ -81,8 +81,8 @@ const Contact = () => {
               </div>
 
               <div>
-                <h2 className="text-2xl font-bold mb-6">{tp("contact", "infoTitle")}</h2>
-                <div className="space-y-6">
+                <h2 className="heading-section mb-6">{tp("contact", "infoTitle")}</h2>
+                <div className="space-y-5">
                   <div className="flex gap-4">
                     <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0"><MapPin className="h-6 w-6 text-primary" /></div>
                     <div><h3 className="font-semibold mb-1">{tp("contact", "addressLabel")}</h3><p className="text-muted-foreground">{tp("footerExtra", "address")}</p></div>
