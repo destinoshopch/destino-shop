@@ -9,7 +9,8 @@ export type CatalogGroupId =
   | "parfuemerie"
   | "koerperBad"
   | "schmuck"
-  | "arte";
+  | "arte"
+  | "casa";
 
 export interface CatalogGroup {
   id: CatalogGroupId;
@@ -30,19 +31,22 @@ export const CATALOG_GROUPS: CatalogGroup[] = [
       "Queijos",
       "Requeijão",
       "Leite Condensado",
+      "Temperos, molhos e conservas",
+      "Grãos e farinhas",
+      "Mercearia",
     ],
   },
   {
     id: "suessigkeiten",
-    tags: ["Gelatinas", "Misturas Prontas", "Chocolates", "Balas e Doces", "Biscoitos"],
+    tags: ["Gelatinas", "Misturas Prontas", "Chocolates", "Balas e Doces", "Biscoitos", "Biscoitos e snacks"],
   },
   {
     id: "getraenke",
-    tags: ["Refrigerantes", "Sucos Concentrados", "Sucos em Pó"],
+    tags: ["Refrigerantes", "Sucos Concentrados", "Sucos em Pó", "Bebidas", "Chimarrão e chás"],
   },
   {
     id: "koerperpflege",
-    tags: ["Shampoo", "Máscaras Capilares", "Tratamentos Capilares", "Finalizadores"],
+    tags: ["Shampoo", "Máscaras Capilares", "Tratamentos Capilares", "Finalizadores", "Cabelos", "Higiene e beleza"],
   },
   {
     id: "parfuemerie",
@@ -59,6 +63,10 @@ export const CATALOG_GROUPS: CatalogGroup[] = [
   {
     id: "arte",
     tags: ["Arte e Decoração"],
+  },
+  {
+    id: "casa",
+    tags: ["Casa e cozinha"],
   },
 ];
 
@@ -99,6 +107,15 @@ export const SUBCATEGORY_TRANSLATION_KEYS: Record<string, string> = {
   Bijuterias: "bijuterias",
   Pingentes: "pingentes",
   "Arte e Decoração": "arteDecoracao",
+  "Temperos, molhos e conservas": "temperosMolhosConservas",
+  "Grãos e farinhas": "graosFarinhas",
+  Mercearia: "mercearia",
+  "Biscoitos e snacks": "biscoitosSnacks",
+  Bebidas: "bebidasGeral",
+  "Chimarrão e chás": "chimarraoChas",
+  Cabelos: "cabelosGeral",
+  "Higiene e beleza": "higieneBeleza",
+  "Casa e cozinha": "casaCozinha",
 };
 
 export function stripEmoji(value: string): string {
