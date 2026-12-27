@@ -37,6 +37,7 @@ const groupIcons: Record<CatalogGroupId, LucideIcon> = {
   koerperBad: Bath,
   schmuck: Gem,
   arte: Palette,
+  casa: UtensilsCrossed,
 };
 
 export const Header = () => {

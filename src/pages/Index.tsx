@@ -159,6 +159,7 @@ const categoryImages: Record<CatalogGroupId, string> = {
   koerperBad: categoryBodycare,
   schmuck: categoryAccessories,
   arte: categoryArtDecor,
+  casa: categoryArtDecor,
 };
 
 const Index = () => {

@@ -3,6 +3,14 @@ import { useLanguageStore, type Language } from "./translations";
 const pageTranslations: Record<Language, Record<string, Record<string, any>>> = {
   pt: {
     menu: {
+      temperosMolhosConservas: "Temperos, molhos e conservas",
+      graosFarinhas: "Grãos e farinhas",
+      biscoitosSnacks: "Biscoitos e snacks",
+      bebidasGeral: "Bebidas",
+      chimarraoChas: "Chimarrão e chás",
+      cabelosGeral: "Cabelos",
+      higieneBeleza: "Higiene e beleza",
+      casaCozinha: "Casa e cozinha",
       bebidas: "🥤 Bebidas",
       mercearia: "🛒 Mercearia",
       doces: "🍫 Doces e Sobremesas",
@@ -278,6 +286,14 @@ const pageTranslations: Record<Language, Record<string, Record<string, any>>> = 
   },
   de: {
     menu: {
+      temperosMolhosConservas: "Gewürze, Saucen & Konserven",
+      graosFarinhas: "Getreide, Reis & Mehl",
+      biscoitosSnacks: "Kekse & Snacks",
+      bebidasGeral: "Getränke",
+      chimarraoChas: "Mate & Tee",
+      cabelosGeral: "Haarpflege",
+      higieneBeleza: "Hygiene & Schönheit",
+      casaCozinha: "Haushalt & Küche",
       bebidas: "🥤 Getränke",
       mercearia: "🛒 Lebensmittel",
       doces: "🍫 Süsses & Desserts",
@@ -551,6 +567,14 @@ const pageTranslations: Record<Language, Record<string, Record<string, any>>> = 
   },
   en: {
     menu: {
+      temperosMolhosConservas: "Seasonings, sauces & preserves",
+      graosFarinhas: "Grains & flours",
+      biscoitosSnacks: "Cookies & snacks",
+      bebidasGeral: "Drinks",
+      chimarraoChas: "Mate & teas",
+      cabelosGeral: "Hair care",
+      higieneBeleza: "Hygiene & beauty",
+      casaCozinha: "Home & kitchen",
       bebidas: "🥤 Drinks",
       mercearia: "🛒 Grocery",
       doces: "🍫 Sweets & Desserts",
@@ -824,6 +848,14 @@ const pageTranslations: Record<Language, Record<string, Record<string, any>>> = 
   },
   fr: {
     menu: {
+      temperosMolhosConservas: "Épices, sauces et conserves",
+      graosFarinhas: "Céréales et farines",
+      biscoitosSnacks: "Biscuits et snacks",
+      bebidasGeral: "Boissons",
+      chimarraoChas: "Maté et thés",
+      cabelosGeral: "Cheveux",
+      higieneBeleza: "Hygiène et beauté",
+      casaCozinha: "Maison et cuisine",
       bebidas: "🥤 Boissons",
       mercearia: "🛒 Épicerie",
       doces: "🍫 Confiseries & Desserts",
@@ -998,6 +1030,14 @@ const pageTranslations: Record<Language, Record<string, Record<string, any>>> = 
   },
   it: {
     menu: {
+      temperosMolhosConservas: "Spezie, salse e conserve",
+      graosFarinhas: "Cereali e farine",
+      biscoitosSnacks: "Biscotti e snack",
+      bebidasGeral: "Bevande",
+      chimarraoChas: "Mate e tè",
+      cabelosGeral: "Capelli",
+      higieneBeleza: "Igiene e bellezza",
+      casaCozinha: "Casa e cucina",
       bebidas: "🥤 Bevande",
       mercearia: "🛒 Alimentari",
       doces: "🍫 Dolci e Dessert",
@@ -1128,6 +1168,14 @@ const pageTranslations: Record<Language, Record<string, Record<string, any>>> = 
   },
   es: {
     menu: {
+      temperosMolhosConservas: "Condimentos, salsas y conservas",
+      graosFarinhas: "Granos y harinas",
+      biscoitosSnacks: "Galletas y snacks",
+      bebidasGeral: "Bebidas",
+      chimarraoChas: "Mate y tés",
+      cabelosGeral: "Cabello",
+      higieneBeleza: "Higiene y belleza",
+      casaCozinha: "Hogar y cocina",
       bebidas: "🥤 Bebidas",
       mercearia: "🛒 Abarrotes",
       doces: "🍫 Dulces y Postres",
