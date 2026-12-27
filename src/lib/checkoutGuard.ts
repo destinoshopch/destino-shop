@@ -1,5 +1,6 @@
-import { storefrontApiRequest } from "@/lib/shopify";
+import { storefrontApiRequest, type ShopifyProduct } from "@/lib/shopify";
 import { SHOPIFY_STORE_DOMAIN } from "@/lib/shopifyConfig";
+import type { CartItem } from "@/stores/cartStore";
 
 export interface GuardedCartItem {
   variantId: string;
@@ -27,17 +28,31 @@ const VARIANTS_QUERY = `
       ... on ProductVariant {
         id
         availableForSale
+        weight
+        weightUnit
         price {
           amount
           currencyCode
+        }
+        product {
+          title
         }
       }
     }
   }
 `;
 
+type LiveVariant = {
+  id: string;
+  availableForSale?: boolean;
+  weight?: number | null;
+  weightUnit?: string | null;
+  price?: { amount: string; currencyCode: string };
+  product?: { title?: string };
+};
+
 export class CheckoutGuardError extends Error {
-  constructor(public reason: "price" | "unavailable" | "invalid" | "redirect") {
+  constructor(public reason: "price" | "unavailable" | "invalid" | "redirect" | "shipping_weight") {
     super(reason);
   }
 }
@@ -79,27 +94,86 @@ export function isAllowedCheckoutUrl(value: string) {
   }
 }
 
-export async function verifyCartWithShopify<T extends GuardedCartItem>(items: T[]) {
+function mergeLiveVariantIntoProduct(product: ShopifyProduct, variantId: string, live: LiveVariant): ShopifyProduct {
+  let found = false;
+  const edges = product.node.variants.edges.map((edge) => {
+    if (edge.node.id !== variantId) return edge;
+    found = true;
+    return {
+      node: {
+        ...edge.node,
+        weight: live.weight ?? edge.node.weight,
+        weightUnit: live.weightUnit ?? edge.node.weightUnit,
+      },
+    };
+  });
+
+  if (!found && live.price) {
+    edges.push({
+      node: {
+        id: variantId,
+        title: live.product?.title ?? "",
+        weight: live.weight,
+        weightUnit: live.weightUnit,
+        price: live.price,
+        availableForSale: Boolean(live.availableForSale),
+        selectedOptions: [],
+      },
+    });
+  }
+
+  return {
+    node: {
+      ...product.node,
+      variants: { edges },
+    },
+  };
+}
+
+function applyLiveVariantToCartItem<T extends CartItem>(item: T, live: LiveVariant): T {
+  return {
+    ...item,
+    product: mergeLiveVariantIntoProduct(item.product, item.variantId, live),
+  };
+}
+
+async function fetchLiveVariants(variantIds: string[]) {
+  const data = await storefrontApiRequest(VARIANTS_QUERY, { ids: variantIds });
+  const nodes = data?.data?.nodes;
+  if (!Array.isArray(nodes)) return new Map<string, LiveVariant>();
+
+  const live = new Map<string, LiveVariant>();
+  for (const node of nodes) {
+    if (node?.id) live.set(node.id, node as LiveVariant);
+  }
+  return live;
+}
+
+/** Atualiza preço e peso das variantes pela Shopify (carrinhos persistidos sem peso). */
+export async function enrichCartItemsWithShopify(items: CartItem[]): Promise<CartItem[]> {
+  const clean = sanitizeCartItems(items) as CartItem[];
+  if (clean.length === 0) return [];
+
+  const liveMap = await fetchLiveVariants(clean.map((item) => item.variantId));
+  return clean.map((item) => {
+    const variant = liveMap.get(item.variantId);
+    if (!variant) return item;
+    return applyLiveVariantToCartItem(item, variant);
+  });
+}
+
+export async function verifyCartWithShopify<T extends GuardedCartItem & { product?: ShopifyProduct }>(items: T[]) {
   const clean = sanitizeCartItems(items);
   if (clean.length === 0) throw new CheckoutGuardError("invalid");
 
-  const data = await storefrontApiRequest(VARIANTS_QUERY, {
-    ids: clean.map((item) => item.variantId),
-  });
-  const nodes = data?.data?.nodes;
-  if (!Array.isArray(nodes)) throw new CheckoutGuardError("invalid");
-
-  const live = new Map<string, { availableForSale?: boolean; price?: { amount: string; currencyCode: string } }>();
-  for (const node of nodes) {
-    if (node?.id) live.set(node.id, node);
-  }
+  const liveMap = await fetchLiveVariants(clean.map((item) => item.variantId));
 
   let priceChanged = false;
   let removed = false;
   const next: T[] = [];
 
   for (const item of clean) {
-    const variant = live.get(item.variantId);
+    const variant = liveMap.get(item.variantId);
     if (!variant?.availableForSale || !variant.price) {
       removed = true;
       continue;
@@ -107,13 +181,20 @@ export async function verifyCartWithShopify<T extends GuardedCartItem>(items: T[
     const samePrice = cents(variant.price.amount) === cents(item.price.amount);
     const sameCurrency = variant.price.currencyCode === item.price.currencyCode;
     if (!samePrice || !sameCurrency) priceChanged = true;
-    next.push({
+
+    let merged = {
       ...item,
       price: {
         amount: variant.price.amount,
         currencyCode: variant.price.currencyCode,
       },
-    });
+    } as T;
+
+    if ("product" in item && item.product) {
+      merged = applyLiveVariantToCartItem(merged as CartItem, variant) as T;
+    }
+
+    next.push(merged);
   }
 
   return { items: next, changed: priceChanged || removed, priceChanged, removed };

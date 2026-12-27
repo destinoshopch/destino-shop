@@ -2,6 +2,8 @@ import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { useLanguageStore } from "@/lib/translations";
 import { useUi } from "@/lib/uiCopy";
+import { getCategoryBySlug } from "@/lib/catalog";
+import { categoryMetaDescription } from "@/lib/categoryLabels";
 
 const SITE = "https://destinoshop.ch";
 
@@ -27,13 +29,36 @@ export const DocumentMeta = () => {
       "/links": ui.metaLinks,
     };
 
-    document.title = pathname.startsWith("/produto/")
-      ? ui.metaProduct
-      : titleByPath[pathname] || "Destino Shop";
+    let title = titleByPath[pathname] || "Destino Shop";
+    let description: string | null = null;
+
+    if (pathname.startsWith("/produto/")) {
+      title = ui.metaProduct;
+    } else if (pathname.startsWith("/categoria/")) {
+      const slug = pathname.replace("/categoria/", "").split("/")[0];
+      const category = getCategoryBySlug(slug);
+      if (category) {
+        const label = ui.categoryNames[category.slug as keyof typeof ui.categoryNames];
+        title = `${label} | Destino Shop`;
+        description = categoryMetaDescription(language, label);
+      }
+    }
+
+    document.title = title;
 
     const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (canonical) {
       canonical.href = `${SITE}${pathname}`;
+    }
+
+    let metaDescription = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (!metaDescription) {
+      metaDescription = document.createElement("meta");
+      metaDescription.setAttribute("name", "description");
+      document.head.appendChild(metaDescription);
+    }
+    if (description) {
+      metaDescription.setAttribute("content", description);
     }
   }, [language, pathname, ui]);
 

@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { useTranslation } from "@/lib/translations";
 import { useProductTranslation } from "@/hooks/useProductTranslation";
 import { useFormatMoney } from "@/lib/money";
+import { PRODUCT_PLACEHOLDER_SRC } from "@/lib/categoryAssets";
 
 interface ProductCardProps {
   product: ShopifyProduct;
@@ -64,9 +65,12 @@ export const ProductCard = ({ product }: ProductCardProps) => {
               className="h-full w-full object-cover"
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center text-muted-foreground">
-              <ShoppingCart className="h-8 w-8 opacity-20" aria-hidden="true" />
-            </div>
+            <img
+              src={PRODUCT_PLACEHOLDER_SRC}
+              alt=""
+              className="h-full w-full object-cover opacity-90"
+              loading="lazy"
+            />
           )}
           {!defaultVariant?.availableForSale && (
             <div className="absolute inset-0 bg-black/50 flex items-center justify-center">

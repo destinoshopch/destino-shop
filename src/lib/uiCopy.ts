@@ -1,10 +1,11 @@
 import { useLanguageStore, type Language } from "@/lib/translations";
-import type { CatalogGroupId } from "@/lib/catalog";
+import type { CategorySlug } from "@/lib/catalog";
+import { CATEGORY_LABELS } from "@/lib/categoryLabels";
 
-type GroupCopy = Record<CatalogGroupId, string>;
+type CategoryCopy = Record<CategorySlug, string>;
 
 export interface UiCopy {
-  groups: GroupCopy;
+  categoryNames: CategoryCopy;
   allProducts: string;
   searchPlaceholder: string;
   searchLabel: string;
@@ -46,17 +47,7 @@ export interface UiCopy {
 
 const copy: Record<Language, UiCopy> = {
   de: {
-    groups: {
-      lebensmittel: "Lebensmittel",
-      suessigkeiten: "Süssigkeiten & Snacks",
-      getraenke: "Getränke & Tee",
-      koerperpflege: "Schönheit & Haare",
-      parfuemerie: "Parfümerie",
-      koerperBad: "Körper & Bad",
-      schmuck: "Schmuck & Accessoires",
-      arte: "Kunst & Dekoration",
-      casa: "Haushalt & Küche",
-    },
+    categoryNames: CATEGORY_LABELS.de,
     allProducts: "Alle Produkte",
     searchPlaceholder: "Produkte suchen",
     searchLabel: "Suche",
@@ -96,17 +87,7 @@ const copy: Record<Language, UiCopy> = {
     metaLinks: "Links | Destino Shop",
   },
   fr: {
-    groups: {
-      lebensmittel: "Alimentation",
-      suessigkeiten: "Confiseries et snacks",
-      getraenke: "Boissons et thés",
-      koerperpflege: "Beauté et cheveux",
-      parfuemerie: "Parfumerie",
-      koerperBad: "Corps et bain",
-      schmuck: "Bijoux et accessoires",
-      arte: "Art et décoration",
-      casa: "Maison et cuisine",
-    },
+    categoryNames: CATEGORY_LABELS.fr,
     allProducts: "Tous les produits",
     searchPlaceholder: "Rechercher un produit",
     searchLabel: "Recherche",
@@ -146,17 +127,7 @@ const copy: Record<Language, UiCopy> = {
     metaLinks: "Liens | Destino Shop",
   },
   it: {
-    groups: {
-      lebensmittel: "Alimentari",
-      suessigkeiten: "Dolci e snack",
-      getraenke: "Bevande e tè",
-      koerperpflege: "Bellezza e capelli",
-      parfuemerie: "Profumeria",
-      koerperBad: "Corpo e bagno",
-      schmuck: "Gioielli e accessori",
-      arte: "Arte e decorazione",
-      casa: "Casa e cucina",
-    },
+    categoryNames: CATEGORY_LABELS.it,
     allProducts: "Tutti i prodotti",
     searchPlaceholder: "Cerca un prodotto",
     searchLabel: "Ricerca",
@@ -196,17 +167,7 @@ const copy: Record<Language, UiCopy> = {
     metaLinks: "Link | Destino Shop",
   },
   en: {
-    groups: {
-      lebensmittel: "Groceries",
-      suessigkeiten: "Sweets & snacks",
-      getraenke: "Drinks & teas",
-      koerperpflege: "Beauty & hair",
-      parfuemerie: "Perfumery",
-      koerperBad: "Body and bath",
-      schmuck: "Jewelry and accessories",
-      arte: "Art and decor",
-      casa: "Home & kitchen",
-    },
+    categoryNames: CATEGORY_LABELS.en,
     allProducts: "All products",
     searchPlaceholder: "Search products",
     searchLabel: "Search",
@@ -246,17 +207,7 @@ const copy: Record<Language, UiCopy> = {
     metaLinks: "Links | Destino Shop",
   },
   pt: {
-    groups: {
-      lebensmittel: "Alimentos",
-      suessigkeiten: "Doces e snacks",
-      getraenke: "Bebidas e chás",
-      koerperpflege: "Beleza e cabelos",
-      parfuemerie: "Perfumaria",
-      koerperBad: "Corpo e banho",
-      schmuck: "Joias e acessórios",
-      arte: "Arte e decoração",
-      casa: "Casa e cozinha",
-    },
+    categoryNames: CATEGORY_LABELS.pt,
     allProducts: "Todos os produtos",
     searchPlaceholder: "Buscar produtos",
     searchLabel: "Busca",
@@ -296,17 +247,7 @@ const copy: Record<Language, UiCopy> = {
     metaLinks: "Links | Destino Shop",
   },
   es: {
-    groups: {
-      lebensmittel: "Alimentos",
-      suessigkeiten: "Dulces y snacks",
-      getraenke: "Bebidas y tés",
-      koerperpflege: "Belleza y cabello",
-      parfuemerie: "Perfumería",
-      koerperBad: "Cuerpo y baño",
-      schmuck: "Joyas y accesorios",
-      arte: "Arte y decoración",
-      casa: "Hogar y cocina",
-    },
+    categoryNames: CATEGORY_LABELS.es,
     allProducts: "Todos los productos",
     searchPlaceholder: "Buscar productos",
     searchLabel: "Búsqueda",

@@ -2,7 +2,8 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { ShopifyProduct, storefrontApiRequest } from '@/lib/shopify';
 import { SHOPIFY_COUNTRY } from '@/lib/shopifyConfig';
-import { CheckoutGuardError, MAX_CART_LINES, clampQuantity, isAllowedCheckoutUrl, sanitizeCartItems, verifyCartWithShopify } from '@/lib/checkoutGuard';
+import { CheckoutGuardError, MAX_CART_LINES, clampQuantity, enrichCartItemsWithShopify, isAllowedCheckoutUrl, sanitizeCartItems, verifyCartWithShopify } from '@/lib/checkoutGuard';
+import { cartWeightGrams, isShippingWeightAllowed } from '@/lib/postShipping';
 
 export interface CartItem {
   product: ShopifyProduct;
@@ -162,6 +163,9 @@ export const useCartStore = create<CartStore>()(
       createCheckout: async () => {
         const { items, setLoading } = get();
         if (items.length === 0) return;
+        if (!isShippingWeightAllowed(cartWeightGrams(items))) {
+          throw new CheckoutGuardError("shipping_weight");
+        }
 
         setLoading(true);
         try {
@@ -195,6 +199,15 @@ export const useCartStore = create<CartStore>()(
         if (!state) return;
         state.items = sanitizeCartItems(state.items);
         state.checkoutUrl = null;
+        void enrichCartItemsWithShopify(state.items)
+          .then((items) => {
+            if (items.length > 0) {
+              useCartStore.setState({ items });
+            }
+          })
+          .catch((error) => {
+            console.error("Failed to refresh cart weights from Shopify:", error);
+          });
       },
     }
   )

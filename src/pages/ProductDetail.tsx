@@ -13,6 +13,17 @@ import { RelatedProducts } from "@/components/RelatedProducts";
 import { useTranslation } from "@/lib/translations";
 import { useProductTranslation } from "@/hooks/useProductTranslation";
 import { useFormatMoney } from "@/lib/money";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
+import { categoryPath, resolveProductCategorySlug } from "@/lib/catalog";
+import { useUi } from "@/lib/uiCopy";
+import { PRODUCT_PLACEHOLDER_SRC } from "@/lib/categoryAssets";
 
 const ProductDetail = () => {
   const { handle } = useParams<{ handle: string }>();
@@ -24,6 +35,7 @@ const ProductDetail = () => {
   const addItem = useCartStore((state) => state.addItem);
   const { t } = useTranslation();
   const formatMoney = useFormatMoney();
+  const ui = useUi();
 
   useEffect(() => {
     const loadProduct = async () => {
@@ -157,12 +169,37 @@ const ProductDetail = () => {
       
       <main id="conteudo" className="flex-1 py-8">
         <div className="container-shop">
-          <Button variant="ghost" asChild className="mb-6">
-            <Link to="/produtos">
-              <ChevronLeft className="h-4 w-4 mr-2" />
-              {t("productDetail.backToProducts")}
-            </Link>
-          </Button>
+          <Breadcrumb className="mb-6">
+            <BreadcrumbList>
+              <BreadcrumbItem>
+                <BreadcrumbLink asChild>
+                  <Link to="/">{t("nav.home")}</Link>
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbLink asChild>
+                  <Link to="/produtos">{ui.allProducts}</Link>
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+              {product.productType && (
+                <>
+                  <BreadcrumbSeparator />
+                  <BreadcrumbItem>
+                    <BreadcrumbLink asChild>
+                      <Link to={categoryPath(resolveProductCategorySlug(product.productType))}>
+                        {ui.categoryNames[resolveProductCategorySlug(product.productType)]}
+                      </Link>
+                    </BreadcrumbLink>
+                  </BreadcrumbItem>
+                </>
+              )}
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbPage>{translatedTitle}</BreadcrumbPage>
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
 
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2 md:items-start md:gap-10 lg:gap-12">
             {/* Product Images */}
@@ -175,9 +212,11 @@ const ProductDetail = () => {
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center">
-                    <span className="text-muted-foreground">{t("productDetail.noImage")}</span>
-                  </div>
+                  <img
+                    src={PRODUCT_PLACEHOLDER_SRC}
+                    alt=""
+                    className="h-full w-full object-cover opacity-90"
+                  />
                 )}
               </div>
               
@@ -312,7 +351,12 @@ const ProductDetail = () => {
               {product.productType && (
                 <p className="text-xs text-muted-foreground">
                   {t("productDetail.category")}:{" "}
-                  <span className="font-medium text-foreground">{product.productType}</span>
+                  <Link
+                    to={categoryPath(resolveProductCategorySlug(product.productType))}
+                    className="font-medium text-foreground hover:text-primary"
+                  >
+                    {ui.categoryNames[resolveProductCategorySlug(product.productType)]}
+                  </Link>
                 </p>
               )}
             </div>

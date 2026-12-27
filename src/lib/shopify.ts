@@ -43,6 +43,8 @@ export interface ShopifyProduct {
         node: {
           id: string;
           title: string;
+          weight?: number | null;
+          weightUnit?: string | null;
           price: {
             amount: string;
             currencyCode: string;
@@ -131,9 +133,13 @@ export async function storefrontApiRequest(query: string, variables: any = {}) {
   return data;
 }
 
-const PRODUCTS_QUERY = `
-  query GetProducts($first: Int!, $query: String) {
-    products(first: $first, query: $query) {
+const PRODUCTS_PAGE_QUERY = `
+  query GetProducts($first: Int!, $after: String, $query: String) {
+    products(first: $first, after: $after, query: $query) {
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
       edges {
         node {
           id
@@ -167,6 +173,8 @@ const PRODUCTS_QUERY = `
               node {
                 id
                 title
+                weight
+                weightUnit
                 price {
                   amount
                   currencyCode
@@ -203,10 +211,52 @@ export function sortProductsWithOutOfStockLast(products: ShopifyProduct[]): Shop
   return [...available, ...outOfStock];
 }
 
+const PAGE_SIZE = 50;
+const ACTIVE_PRODUCTS_QUERY = "status:active";
+
+async function fetchProductsPage(after: string | null, shopifyQuery?: string) {
+  const data = await storefrontApiRequest(PRODUCTS_PAGE_QUERY, {
+    first: PAGE_SIZE,
+    after,
+    query: shopifyQuery ?? ACTIVE_PRODUCTS_QUERY,
+  });
+  const connection = data?.data?.products;
+  const edges: ShopifyProduct[] = connection?.edges || [];
+  return {
+    edges,
+    hasNextPage: Boolean(connection?.pageInfo?.hasNextPage),
+    endCursor: (connection?.pageInfo?.endCursor as string | null) ?? null,
+  };
+}
+
+/** Carrega todos os produtos ativos com paginação por cursor. */
+export async function fetchAllProducts(shopifyQuery?: string): Promise<ShopifyProduct[]> {
+  const all: ShopifyProduct[] = [];
+  let after: string | null = null;
+  let hasNext = true;
+
+  while (hasNext) {
+    const page = await fetchProductsPage(after, shopifyQuery);
+    all.push(...page.edges);
+    hasNext = page.hasNextPage;
+    after = page.endCursor;
+    if (hasNext && !after) {
+      break;
+    }
+  }
+
+  return sortProductsWithOutOfStockLast(all);
+}
+
 export async function getProducts(count: number = 20, query?: string): Promise<ShopifyProduct[]> {
-  const data = await storefrontApiRequest(PRODUCTS_QUERY, { first: count, query });
-  const products: ShopifyProduct[] = data?.data?.products?.edges || [];
-  return sortProductsWithOutOfStockLast(products);
+  if (query) {
+    const page = await fetchProductsPage(null, query);
+    const sliced = page.edges.slice(0, count);
+    return sortProductsWithOutOfStockLast(sliced);
+  }
+
+  const all = await fetchAllProducts();
+  return count < all.length ? all.slice(0, count) : all;
 }
 
 const PRODUCT_BY_HANDLE_QUERY = `
@@ -243,6 +293,8 @@ const PRODUCT_BY_HANDLE_QUERY = `
           node {
             id
             title
+            weight
+            weightUnit
             price {
               amount
               currencyCode

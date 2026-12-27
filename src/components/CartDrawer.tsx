@@ -16,7 +16,14 @@ import { toast } from "sonner";
 import { useTranslation } from "@/lib/translations";
 import { useFormatMoney } from "@/lib/money";
 import { useUi } from "@/lib/uiCopy";
-import { cartWeightGrams, formatCartWeight, postPacEconomyChf, postParcelCount, postTierKey } from "@/lib/postShipping";
+import {
+  cartWeightGrams,
+  formatCartWeight,
+  isShippingWeightAllowed,
+  postPacEconomyChf,
+  postParcelCount,
+  postTierKey,
+} from "@/lib/postShipping";
 import { CheckoutGuardError, isAllowedCheckoutUrl } from "@/lib/checkoutGuard";
 
 interface CartDrawerProps {
@@ -45,10 +52,12 @@ export const CartDrawer = ({ open, onOpenChange, showTrigger = true }: CartDrawe
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = items.reduce((sum, item) => sum + (parseFloat(item.price.amount) * item.quantity), 0);
   const currency = items[0]?.price.currencyCode || "CHF";
-  const weightGrams = cartWeightGrams(totalItems);
+  const weightGrams = cartWeightGrams(items);
+  const shippingAllowed = isShippingWeightAllowed(weightGrams);
   const shipping = postPacEconomyChf(weightGrams);
   const parcels = postParcelCount(weightGrams);
-  const total = subtotal + shipping;
+  const total = subtotal + (shipping ?? 0);
+  const whatsappUrl = `https://wa.me/41766277177?text=${encodeURIComponent(ui.whatsappMessage)}`;
 
   const handleCheckout = async () => {
     // Open window immediately on user gesture to avoid popup blockers on mobile Safari
@@ -72,11 +81,14 @@ export const CartDrawer = ({ open, onOpenChange, showTrigger = true }: CartDrawe
       console.error('Checkout failed:', error);
       checkoutWindow?.close();
       const reason = error instanceof CheckoutGuardError ? error.reason : "";
-      const message = reason === "price"
-        ? t("cart.priceUpdated")
-        : reason === "unavailable"
-          ? t("cart.unavailable")
-          : t("cart.checkoutError");
+      const message =
+        reason === "price"
+          ? t("cart.priceUpdated")
+          : reason === "unavailable"
+            ? t("cart.unavailable")
+            : reason === "shipping_weight"
+              ? t("cart.shippingOverLimit")
+              : t("cart.checkoutError");
       toast.error(message);
     }
   };
@@ -191,23 +203,42 @@ export const CartDrawer = ({ open, onOpenChange, showTrigger = true }: CartDrawe
                   <span className="text-muted-foreground">{t("cart.subtotal")}</span>
                   <span>{formatMoney(subtotal, currency)}</span>
                 </div>
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">{t("cart.shipping")}</span>
-                  <span>{formatMoney(shipping, currency)}</span>
-                </div>
+                {shippingAllowed && shipping !== null && (
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-muted-foreground">{t("cart.shipping")}</span>
+                    <span>{formatMoney(shipping, currency)}</span>
+                  </div>
+                )}
                 <p className="text-xs leading-snug text-muted-foreground">
-                  {`${t("cart.shippingNote")} · ${t("cart.weightRule")} · ${formatCartWeight(weightGrams, language)} · ${parcels > 1 ? `${parcels} ${t("cart.parcels")}` : t(`cart.${postTierKey(weightGrams)}`)}`}
+                  {shippingAllowed
+                    ? `${t("cart.shippingNote")} · ${t("cart.weightRule")} · ${formatCartWeight(weightGrams, language)} · ${parcels > 1 ? `${parcels} ${t("cart.parcels")}` : t(`cart.${postTierKey(weightGrams)}`)}`
+                    : `${t("cart.weightRule")} · ${formatCartWeight(weightGrams, language)}`}
                 </p>
                 <div className="flex items-center justify-between">
                   <span className="font-semibold">{t("cart.total")}</span>
-                  <span className="text-lg font-semibold">{formatMoney(total, currency)}</span>
+                  <span className="text-lg font-semibold">
+                    {formatMoney(shippingAllowed ? total : subtotal, currency)}
+                  </span>
                 </div>
+                {!shippingAllowed && (
+                  <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs leading-relaxed text-foreground">
+                    {t("cart.shippingOverLimit")}{" "}
+                    <a
+                      href={whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-medium text-primary underline underline-offset-2"
+                    >
+                      WhatsApp
+                    </a>
+                  </p>
+                )}
                 <p className="text-xs leading-snug text-muted-foreground">{t("cart.shopifyCheckout")}</p>
 
                 <Button
                   onClick={handleCheckout}
                   className="h-11 w-full shadow-none"
-                  disabled={items.length === 0 || isLoading}
+                  disabled={items.length === 0 || isLoading || !shippingAllowed}
                 >
                   {isLoading ? (
                     <>

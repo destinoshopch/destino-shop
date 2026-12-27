@@ -4,18 +4,22 @@ import {
   Apple,
   Bath,
   Candy,
+  ChevronDown,
+  Coffee,
   Gem,
   GlassWater,
   Home,
   Info,
   Mail,
   Menu,
+  Package,
   Palette,
   Search,
   ShoppingBag,
+  Soup,
   Sparkles,
-  SprayCan,
   UtensilsCrossed,
+  Wheat,
   type LucideIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -24,20 +28,29 @@ import { CartDrawer } from "@/components/CartDrawer";
 import { HeaderLanguageSelector } from "@/components/HeaderLanguageSelector";
 import logo from "@/assets/logo.png";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useTranslation } from "@/lib/translations";
-import { activeCatalogGroups, useCatalogProducts, type CatalogGroupId } from "@/lib/catalog";
+import { activeCategories, categoryPath, useCatalogProducts, type CategorySlug } from "@/lib/catalog";
 import { useUi } from "@/lib/uiCopy";
 
-const groupIcons: Record<CatalogGroupId, LucideIcon> = {
-  lebensmittel: Apple,
-  suessigkeiten: Candy,
-  getraenke: GlassWater,
-  koerperpflege: Sparkles,
-  parfuemerie: SprayCan,
-  koerperBad: Bath,
-  schmuck: Gem,
-  arte: Palette,
-  casa: UtensilsCrossed,
+const categoryIcons: Partial<Record<CategorySlug, LucideIcon>> = {
+  mercearia: Apple,
+  "graos-e-farinhas": Wheat,
+  "temperos-molhos-e-conservas": Soup,
+  "biscoitos-e-snacks": Candy,
+  "balas-e-doces": Candy,
+  bebidas: GlassWater,
+  "chimarrao-e-chas": Coffee,
+  cabelos: Sparkles,
+  "higiene-e-beleza": Bath,
+  "casa-e-cozinha": Package,
+  "arte-e-decoracao": Palette,
+  outros: Gem,
 };
 
 export const Header = () => {
@@ -47,7 +60,7 @@ export const Header = () => {
   const { t } = useTranslation();
   const ui = useUi();
   const { data: products = [] } = useCatalogProducts();
-  const groups = activeCatalogGroups(products);
+  const categories = activeCategories(products);
 
   const submitSearch = (event: FormEvent) => {
     event.preventDefault();
@@ -72,6 +85,28 @@ export const Header = () => {
           <Button variant="ghost" className="px-3" asChild>
             <Link to="/produtos">{ui.allProducts}</Link>
           </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" className="gap-1 px-3">
+                {ui.categories}
+                <ChevronDown className="h-4 w-4 opacity-70" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="max-h-[min(70vh,24rem)] overflow-y-auto">
+              {categories.map((category) => {
+                const Icon = categoryIcons[category.slug] ?? ShoppingBag;
+                return (
+                  <DropdownMenuItem key={category.slug} asChild>
+                    <Link to={categoryPath(category.slug)} className="flex cursor-pointer items-center gap-2">
+                      <Icon className="h-4 w-4 text-primary" />
+                      <span className="flex-1">{ui.categoryNames[category.slug]}</span>
+                      <span className="text-xs text-muted-foreground">{category.count}</span>
+                    </Link>
+                  </DropdownMenuItem>
+                );
+              })}
+            </DropdownMenuContent>
+          </DropdownMenu>
           <Button variant="ghost" className="px-3" asChild>
             <Link to="/foods" className="gap-2">
               <UtensilsCrossed className="h-4 w-4" />
@@ -143,13 +178,13 @@ export const Header = () => {
                   </Link>
                 </Button>
                 <p className="px-4 pb-1 pt-3 text-xs font-medium text-muted-foreground">{ui.categories}</p>
-                {groups.map((group) => {
-                  const Icon = groupIcons[group.id];
+                {categories.map((category) => {
+                  const Icon = categoryIcons[category.slug] ?? ShoppingBag;
                   return (
-                    <Button key={group.id} variant="ghost" className="justify-start" asChild>
-                      <Link to={`/produtos?group=${group.id}`} onClick={closeAndGo} className="gap-2">
+                    <Button key={category.slug} variant="ghost" className="justify-start" asChild>
+                      <Link to={categoryPath(category.slug)} onClick={closeAndGo} className="gap-2">
                         <Icon className="text-primary" />
-                        {ui.groups[group.id]}
+                        {ui.categoryNames[category.slug]}
                       </Link>
                     </Button>
                   );

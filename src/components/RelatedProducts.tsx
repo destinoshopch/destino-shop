@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { ShoppingCart } from "lucide-react";
-import { getProducts, ShopifyProduct } from "@/lib/shopify";
+import { ShopifyProduct } from "@/lib/shopify";
+import { resolveProductCategorySlug, useCatalogProducts } from "@/lib/catalog";
 import { useCartStore } from "@/stores/cartStore";
 import { toast } from "sonner";
 import { useTranslation } from "@/lib/translations";
@@ -23,38 +24,27 @@ interface RelatedProductsProps {
 }
 
 export const RelatedProducts = ({ currentProductHandle, productType }: RelatedProductsProps) => {
-  const [products, setProducts] = useState<ShopifyProduct[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data: catalog = [], isLoading: loading } = useCatalogProducts();
   const addItem = useCartStore((state) => state.addItem);
   const { t } = useTranslation();
   const formatMoney = useFormatMoney();
 
-  useEffect(() => {
-    const loadProducts = async () => {
-      try {
-        const [typed, catalog] = await Promise.all([
-          productType ? getProducts(24, `product_type:${productType}`) : Promise.resolve([]),
-          getProducts(40),
-        ]);
-        const seen = new Set<string>([currentProductHandle]);
-        const merged: ShopifyProduct[] = [];
-        for (const product of [...typed, ...catalog]) {
-          const handle = product.node.handle;
-          if (seen.has(handle)) continue;
-          seen.add(handle);
-          merged.push(product);
-          if (merged.length >= 20) break;
-        }
-        setProducts(merged);
-      } catch (error) {
-        console.error("Error loading related products:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadProducts();
-  }, [currentProductHandle, productType]);
+  const products = useMemo(() => {
+    const slug = productType ? resolveProductCategorySlug(productType) : null;
+    const sameCategory = slug
+      ? catalog.filter((p) => resolveProductCategorySlug(p.node.productType) === slug)
+      : [];
+    const seen = new Set<string>([currentProductHandle]);
+    const merged: ShopifyProduct[] = [];
+    for (const product of [...sameCategory, ...catalog]) {
+      const handle = product.node.handle;
+      if (seen.has(handle)) continue;
+      seen.add(handle);
+      merged.push(product);
+      if (merged.length >= 20) break;
+    }
+    return merged;
+  }, [catalog, currentProductHandle, productType]);
 
   const handleAddToCart = (product: ShopifyProduct, e: React.MouseEvent) => {
     e.preventDefault();

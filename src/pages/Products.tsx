@@ -1,20 +1,20 @@
 import { useEffect, useState, useMemo } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ProductCard } from "@/components/ProductCard";
 import { ShopifyProduct, sortProductsWithOutOfStockLast } from "@/lib/shopify";
 import {
-  CATALOG_GROUPS,
-  SUBCATEGORY_TRANSLATION_KEYS,
-  activeCatalogGroups,
-  countProductsForTag,
-  stripEmoji,
+  activeCategories,
+  categoryPath,
+  filterProductsByCategory,
+  getCategoryBySlug,
+  resolveProductCategorySlug,
   useCatalogProducts,
-  type CatalogGroupId,
+  type CategorySlug,
 } from "@/lib/catalog";
 import { useUi } from "@/lib/uiCopy";
-import { Package, Search, X, ChevronDown, ChevronRight, SlidersHorizontal } from "lucide-react";
+import { Package, Search, X, SlidersHorizontal } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -29,27 +29,21 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { useTranslation } from "@/lib/translations";
-import { usePageTranslation } from "@/lib/usePageTranslation";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
+import { Link, Navigate } from "react-router-dom";
 
-const useDynamicCategories = (products: ShopifyProduct[]) => {
-  const ui = useUi();
-
-  return useMemo(() => {
-    if (products.length === 0) return [];
-
-    return activeCatalogGroups(products).map((group) => ({
-      id: group.id,
-      label: ui.groups[group.id],
-      subcategories: group.tags,
-      counts: Object.fromEntries(group.tags.map((tag) => [tag, countProductsForTag(products, tag)])),
-    }));
-  }, [products, ui]);
-};
 const PAGE_SIZE = 24;
 const NO_PRODUCTS: ShopifyProduct[] = [];
-const normalizeSearch = (value: string) => value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
 const Products = () => {
+  const { slug: routeSlug } = useParams<{ slug?: string }>();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { data, isLoading: loading, isError, refetch } = useCatalogProducts();
@@ -59,63 +53,47 @@ const Products = () => {
   const [sortBy, setSortBy] = useState("featured");
   const [minPrice, setMinPrice] = useState<string>("");
   const [maxPrice, setMaxPrice] = useState<string>("");
-  const [selectedTags, setSelectedTags] = useState<string[]>([]);
-  const [expandedCategories, setExpandedCategories] = useState<string[]>([]);
+  const [selectedSlugs, setSelectedSlugs] = useState<CategorySlug[]>([]);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const { t } = useTranslation();
-  const { tp } = usePageTranslation();
   const ui = useUi();
-  const CATEGORIES = useDynamicCategories(products);
+
+  const pageCategory = routeSlug ? getCategoryBySlug(routeSlug) : undefined;
+  const invalidCategoryRoute = Boolean(routeSlug && !pageCategory);
+  const lockedSlug: CategorySlug | null = pageCategory ? (pageCategory.slug as CategorySlug) : null;
+
+  const CATEGORY_LIST = useMemo(() => activeCategories(products), [products]);
 
   useEffect(() => {
-    const tagsParam = searchParams.get("tags");
-    const group = searchParams.get("group");
     setSearchTerm(searchParams.get("q") || "");
-    if (tagsParam) {
-      setSelectedTags(tagsParam.split(",").map((tag) => tag.trim()).filter(Boolean));
-    } else if (group) {
-      const found = CATALOG_GROUPS.find((item) => item.id === group);
-      setSelectedTags(found ? found.tags : []);
+    if (lockedSlug) {
+      setSelectedSlugs([lockedSlug]);
     } else {
-      setSelectedTags([]);
+      setSelectedSlugs([]);
     }
-  }, [searchParams]);
-
-  // Auto-expand categories that have selected tags
-  useEffect(() => {
-    if (CATEGORIES.length > 0 && selectedTags.length > 0) {
-      const toExpand = CATEGORIES
-        .filter((cat) => cat.subcategories.some((sub) => selectedTags.includes(sub)))
-        .map((cat) => cat.id);
-      setExpandedCategories((prev) => [...new Set([...prev, ...toExpand])]);
-    }
-  }, [CATEGORIES, selectedTags.length > 0 ? "has-tags" : "no-tags"]);
+  }, [searchParams, lockedSlug, routeSlug]);
 
   useEffect(() => {
     let result = [...products];
 
-    // Search filter
-    if (searchTerm) {
+    if (lockedSlug) {
+      result = filterProductsByCategory(result, lockedSlug);
+    } else if (selectedSlugs.length > 0) {
       result = result.filter((product) =>
-        normalizeSearch(product.node.title).includes(normalizeSearch(searchTerm)) ||
-        normalizeSearch(product.node.description).includes(normalizeSearch(searchTerm))
+        selectedSlugs.includes(resolveProductCategorySlug(product.node.productType))
       );
     }
 
-    // Tag/subcategory filter
-    if (selectedTags.length > 0) {
-      result = result.filter((product) => {
-        const productTags: string[] = product.node.tags || [];
-        const type = product.node.productType || "";
-        return selectedTags.some((tag) =>
-          productTags.some((pt) => pt.toLowerCase() === tag.toLowerCase()) ||
-          type.toLowerCase() === tag.toLowerCase()
-        );
-      });
+    if (searchTerm) {
+      const term = searchTerm.toLowerCase();
+      result = result.filter(
+        (product) =>
+          product.node.title.toLowerCase().includes(term) ||
+          product.node.description.toLowerCase().includes(term)
+      );
     }
 
-    // Price filter
     const min = minPrice ? Number.parseFloat(minPrice) : 0;
     const max = maxPrice ? Number.parseFloat(maxPrice) : Infinity;
     result = result.filter((product) => {
@@ -123,116 +101,71 @@ const Products = () => {
       return price >= min && price <= max;
     });
 
-    // Sorting
     if (sortBy === "price-asc") {
-      result.sort((a, b) => 
-        parseFloat(a.node.priceRange.minVariantPrice.amount) - 
-        parseFloat(b.node.priceRange.minVariantPrice.amount)
+      result.sort(
+        (a, b) =>
+          parseFloat(a.node.priceRange.minVariantPrice.amount) -
+          parseFloat(b.node.priceRange.minVariantPrice.amount)
       );
     } else if (sortBy === "price-desc") {
-      result.sort((a, b) => 
-        parseFloat(b.node.priceRange.minVariantPrice.amount) - 
-        parseFloat(a.node.priceRange.minVariantPrice.amount)
+      result.sort(
+        (a, b) =>
+          parseFloat(b.node.priceRange.minVariantPrice.amount) -
+          parseFloat(a.node.priceRange.minVariantPrice.amount)
       );
     } else if (sortBy === "name") {
       result.sort((a, b) => a.node.title.localeCompare(b.node.title));
     }
 
-    // Sempre coloca esgotados por último
     result = sortProductsWithOutOfStockLast(result);
-
     setFilteredProducts(result);
     setVisibleCount(PAGE_SIZE);
-  }, [products, searchTerm, sortBy, minPrice, maxPrice, selectedTags]);
+  }, [products, searchTerm, sortBy, minPrice, maxPrice, selectedSlugs, lockedSlug]);
 
-  const toggleTag = (tag: string) => {
-    setSelectedTags((prev) =>
-      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
-    );
-  };
-
-  const toggleCategory = (catLabel: string, allSubs: string[]) => {
-    const allSelected = allSubs.every((s) => selectedTags.includes(s));
-    if (allSelected) {
-      setSelectedTags((prev) => prev.filter((t) => !allSubs.includes(t)));
-    } else {
-      setSelectedTags((prev) => [...new Set([...prev, ...allSubs])]);
-    }
-  };
-
-  const toggleExpanded = (categoryId: string) => {
-    setExpandedCategories((prev) =>
-      prev.includes(categoryId) ? prev.filter((c) => c !== categoryId) : [...prev, categoryId]
+  const toggleSlug = (slug: CategorySlug) => {
+    if (lockedSlug) return;
+    setSelectedSlugs((prev) =>
+      prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug]
     );
   };
 
   const clearFilters = () => {
     setSearchTerm("");
-    setSelectedTags([]);
+    setSelectedSlugs([]);
     setMinPrice("");
     setMaxPrice("");
     setSortBy("featured");
-    navigate("/produtos");
+    navigate(lockedSlug ? categoryPath(lockedSlug) : "/produtos");
   };
 
-  const applyFilters = () => {
-    setFiltersOpen(false);
-  };
+  const applyFilters = () => setFiltersOpen(false);
+
+  const pageTitle = lockedSlug
+    ? ui.categoryNames[lockedSlug]
+  : ui.allProducts;
 
   const renderFilters = (scope: string, withActions: boolean) => (
     <div className="space-y-5">
       <div>
-        <h3 className="mb-2 px-1 text-xs font-medium text-muted-foreground">{t("products.categories")}</h3>
+        <h3 className="mb-2 px-1 text-xs font-medium text-muted-foreground">{ui.categories}</h3>
         <div className="space-y-1">
-          {CATEGORIES.map((cat) => {
-            const allSelected = cat.subcategories.every((s) => selectedTags.includes(s));
-            const someSelected = cat.subcategories.some((s) => selectedTags.includes(s));
-            const isExpanded = expandedCategories.includes(cat.id);
-            const total = cat.subcategories.reduce((sum, sub) => sum + (cat.counts[sub] || 0), 0);
-
-            return (
-              <div key={cat.id}>
-                <div className="flex items-center gap-2 rounded-xl px-2 py-1.5 hover:bg-secondary">
-                  <Checkbox
-                    id={`${scope}-cat-${cat.id}`}
-                    checked={allSelected}
-                    onCheckedChange={() => toggleCategory(cat.id, cat.subcategories)}
-                    className={someSelected && !allSelected ? "opacity-60" : ""}
-                  />
-                  <label htmlFor={`${scope}-cat-${cat.id}`} className="min-w-0 flex-1 cursor-pointer select-none text-sm font-medium">
-                    {cat.label}
-                  </label>
-                  <span className="text-xs text-muted-foreground">{total}</span>
-                  <button
-                    type="button"
-                    onClick={() => toggleExpanded(cat.id)}
-                    aria-expanded={isExpanded}
-                    aria-label={cat.label}
-                    className="text-muted-foreground hover:text-foreground"
-                  >
-                    {isExpanded ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-                  </button>
-                </div>
-                {isExpanded && (
-                  <div className="ml-4 space-y-1 border-l py-1 pl-3">
-                    {cat.subcategories.map((sub) => (
-                      <div key={sub} className="flex items-center gap-2 py-0.5">
-                        <Checkbox
-                          id={`${scope}-sub-${sub}`}
-                          checked={selectedTags.includes(sub)}
-                          onCheckedChange={() => toggleTag(sub)}
-                        />
-                        <label htmlFor={`${scope}-sub-${sub}`} className="min-w-0 flex-1 cursor-pointer select-none text-sm">
-                          {stripEmoji(tp("menu", SUBCATEGORY_TRANSLATION_KEYS[sub] || sub))}
-                        </label>
-                        <span className="text-xs text-muted-foreground">{cat.counts[sub] || 0}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
-          })}
+          {CATEGORY_LIST.map((cat) => (
+            <div key={cat.slug} className="flex items-center gap-2 rounded-xl px-2 py-1.5 hover:bg-secondary">
+              <Checkbox
+                id={`${scope}-cat-${cat.slug}`}
+                checked={lockedSlug ? lockedSlug === cat.slug : selectedSlugs.includes(cat.slug)}
+                disabled={Boolean(lockedSlug)}
+                onCheckedChange={() => toggleSlug(cat.slug)}
+              />
+              <label
+                htmlFor={`${scope}-cat-${cat.slug}`}
+                className="min-w-0 flex-1 cursor-pointer select-none text-sm font-medium"
+              >
+                {ui.categoryNames[cat.slug]}
+              </label>
+              <span className="text-xs text-muted-foreground">{cat.count}</span>
+            </div>
+          ))}
         </div>
       </div>
 
@@ -273,20 +206,44 @@ const Products = () => {
     </div>
   );
 
+  if (invalidCategoryRoute) {
+    return <Navigate to="/404" replace />;
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-secondary/10">
       <Header />
-      
+
       <main id="conteudo" className="flex-1">
         <section className="py-6 border-b bg-gradient-to-r from-secondary/40 to-secondary/20">
-          <div className="container-shop text-center">
-            <h1 className="text-2xl md:text-3xl font-bold">{ui.allProducts}</h1>
+          <div className="container-shop">
+            {lockedSlug && (
+              <Breadcrumb className="mb-4">
+                <BreadcrumbList>
+                  <BreadcrumbItem>
+                    <BreadcrumbLink asChild>
+                      <Link to="/">{t("nav.home")}</Link>
+                    </BreadcrumbLink>
+                  </BreadcrumbItem>
+                  <BreadcrumbSeparator />
+                  <BreadcrumbItem>
+                    <BreadcrumbLink asChild>
+                      <Link to="/produtos">{ui.allProducts}</Link>
+                    </BreadcrumbLink>
+                  </BreadcrumbItem>
+                  <BreadcrumbSeparator />
+                  <BreadcrumbItem>
+                    <BreadcrumbPage>{pageTitle}</BreadcrumbPage>
+                  </BreadcrumbItem>
+                </BreadcrumbList>
+              </Breadcrumb>
+            )}
+            <h1 className="text-2xl md:text-3xl font-bold text-center">{pageTitle}</h1>
           </div>
         </section>
 
         <section className="py-6">
           <div className="container-shop">
-            {/* Search and Sort Bar */}
             <div className="mb-6 flex flex-col gap-3 md:flex-row">
               <div className="flex min-w-0 flex-1 items-center gap-2">
                 <div className="relative min-w-0 flex-1">
@@ -299,29 +256,25 @@ const Products = () => {
                   />
                 </div>
                 <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
-                <SheetTrigger asChild>
-                  <Button variant="outline" className="h-11 shrink-0 px-4 md:hidden">
-                    <SlidersHorizontal className="h-4 w-4" />
-                    {t("products.filters")}
-                    {selectedTags.length > 0 && (
-                      <span className="bg-primary text-primary-foreground text-xs rounded-full px-1.5 py-0.5 min-w-[18px] text-center">
-                        {selectedTags.length}
-                      </span>
-                    )}
-                  </Button>
-                </SheetTrigger>
-                <SheetContent side="left" className="overflow-y-auto">
-                  <SheetHeader>
-                    <SheetTitle>{t("products.filterTitle")}</SheetTitle>
-                    <SheetDescription>
-                      {t("products.filterDescription")}
-                    </SheetDescription>
-                  </SheetHeader>
-                  <div className="mt-6">
-                    {renderFilters("sheet", true)}
-                  </div>
-                </SheetContent>
-              </Sheet>
+                  <SheetTrigger asChild>
+                    <Button variant="outline" className="h-11 shrink-0 px-4 md:hidden">
+                      <SlidersHorizontal className="h-4 w-4" />
+                      {t("products.filters")}
+                      {selectedSlugs.length > 0 && !lockedSlug && (
+                        <span className="bg-primary text-primary-foreground text-xs rounded-full px-1.5 py-0.5 min-w-[18px] text-center">
+                          {selectedSlugs.length}
+                        </span>
+                      )}
+                    </Button>
+                  </SheetTrigger>
+                  <SheetContent side="left" className="overflow-y-auto">
+                    <SheetHeader>
+                      <SheetTitle>{t("products.filterTitle")}</SheetTitle>
+                      <SheetDescription>{t("products.filterDescription")}</SheetDescription>
+                    </SheetHeader>
+                    <div className="mt-6">{renderFilters("sheet", true)}</div>
+                  </SheetContent>
+                </Sheet>
               </div>
 
               <Select value={sortBy} onValueChange={setSortBy}>
@@ -342,7 +295,11 @@ const Products = () => {
                 <div className="sticky top-20 flex max-h-[calc(100vh-6.5rem)] flex-col overflow-hidden rounded-2xl border bg-card shadow-sm">
                   <div className="flex items-center justify-between gap-2 border-b px-4 py-3">
                     <h2 className="text-sm font-semibold">{t("products.filters")}</h2>
-                    <button type="button" onClick={clearFilters} className="text-xs font-medium text-primary hover:underline">
+                    <button
+                      type="button"
+                      onClick={clearFilters}
+                      className="text-xs font-medium text-primary hover:underline"
+                    >
                       {t("products.clearFilters")}
                     </button>
                   </div>
@@ -352,7 +309,6 @@ const Products = () => {
                 </div>
               </aside>
 
-              {/* Products Grid */}
               <div className="flex-1">
                 {loading ? (
                   <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
@@ -369,19 +325,24 @@ const Products = () => {
                     <Package className="mx-auto mb-4 h-16 w-16 text-muted-foreground" />
                     <h2 className="mb-2 text-2xl font-semibold">{isError ? ui.loadError : t("products.noProducts")}</h2>
                     {isError && (
-                      <Button className="mt-4" onClick={() => refetch()}>{ui.retry}</Button>
+                      <Button className="mt-4" onClick={() => refetch()}>
+                        {ui.retry}
+                      </Button>
                     )}
                   </div>
                 ) : filteredProducts.length === 0 ? (
                   <div className="rounded-lg bg-secondary/30 py-16 text-center">
                     <Package className="mx-auto mb-4 h-16 w-16 text-muted-foreground" />
                     <h2 className="mb-4 text-xl font-semibold">{ui.noResults}</h2>
-                    <Button variant="outline" onClick={clearFilters}>{t("products.clearFilters")}</Button>
+                    <Button variant="outline" onClick={clearFilters}>
+                      {t("products.clearFilters")}
+                    </Button>
                   </div>
                 ) : (
                   <>
                     <div className="mb-3 text-sm text-muted-foreground">
-                      {t("products.showing")} {filteredProducts.length} {filteredProducts.length !== 1 ? t("products.products") : t("products.product")}
+                      {t("products.showing")} {filteredProducts.length}{" "}
+                      {filteredProducts.length !== 1 ? t("products.products") : t("products.product")}
                     </div>
                     <div className="grid grid-cols-2 items-stretch gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
                       {filteredProducts.slice(0, visibleCount).map((product) => (

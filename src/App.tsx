@@ -8,6 +8,7 @@ import { DocumentMeta, SkipLink } from "./components/DocumentMeta";
 import { FloatingActions } from "./components/FloatingActions";
 import { CartDrawer } from "./components/CartDrawer";
 import { ScrollToTop } from "./components/ScrollToTop";
+import { LegacyCatalogRedirect } from "./components/LegacyCatalogRedirect";
 
 const Index = lazy(() => import("./pages/Index"));
 const Products = lazy(() => import("./pages/Products"));
@@ -31,6 +32,7 @@ const AppContent = () => {
   return (
     <>
       <ScrollToTop />
+      <LegacyCatalogRedirect />
       <DocumentMeta />
       <SkipLink />
       <FloatingActions onCartClick={() => setCartOpen(true)} />
@@ -39,6 +41,7 @@ const AppContent = () => {
       <Routes>
         <Route path="/" element={<Index />} />
         <Route path="/produtos" element={<Products />} />
+        <Route path="/categoria/:slug" element={<Products />} />
         <Route path="/produto/:handle" element={<ProductDetail />} />
         <Route path="/sobre" element={<About />} />
         <Route path="/contato" element={<Contact />} />

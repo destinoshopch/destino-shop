@@ -7,9 +7,7 @@ export const SHOPIFY_STORE_DOMAIN = domain || "shop-destinohub-ch-12soc.myshopif
 export const SHOPIFY_API_VERSION = version || "2025-07";
 export const SHOPIFY_COUNTRY = "CH";
 
-/** Em produção sem token no cliente, o catálogo passa por /api/shopify (Connect). */
-export const SHOPIFY_USE_STOREFRONT_PROXY =
-  useProxyFlag === "true" ||
-  (import.meta.env.PROD && !token);
+/** Sem token no bundle, o catálogo usa /api/shopify (Vercel Connect ou token de servidor). */
+export const SHOPIFY_USE_STOREFRONT_PROXY = useProxyFlag === "true" || !token;
 
 export const SHOPIFY_STOREFRONT_TOKEN = SHOPIFY_USE_STOREFRONT_PROXY ? "" : token || "";

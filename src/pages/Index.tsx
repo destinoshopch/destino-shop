@@ -4,19 +4,21 @@ import { Footer } from "@/components/Footer";
 import { ProductCard } from "@/components/ProductCard";
 import { Button } from "@/components/ui/button";
 import { ShopifyProduct, isProductAvailable } from "@/lib/shopify";
-import { activeCatalogGroups, groupProductCount, stripEmoji, useCatalogProducts, type CatalogGroupId } from "@/lib/catalog";
+import {
+  activeCategories,
+  categoryPath,
+  filterProductsByCategory,
+  stripEmoji,
+  useCatalogProducts,
+  type CategorySlug,
+} from "@/lib/catalog";
+import { CATEGORY_IMAGES } from "@/lib/categoryAssets";
 import { Loader2, Package, ChevronLeft, ChevronRight, ShieldCheck, Truck, BadgeCheck } from "lucide-react";
 import heroBannerDesktop from "@/assets/hero-banner-desktop.jpg";
 import midBanner from "@/assets/mid-banner.jpg";
 import heroBannerMobile from "@/assets/hero-banner-mobile.jpg";
-import categoryBeverages from "@/assets/category-beverages.jpg";
 import categoryGrocery from "@/assets/category-grocery.jpg";
 import categorySweets from "@/assets/category-sweets.jpg";
-import categoryPerfumery from "@/assets/category-perfumery.jpg";
-import categoryBodycare from "@/assets/category-bodycare.jpg";
-import categoryHaircare from "@/assets/category-haircare.jpg";
-import categoryAccessories from "@/assets/category-accessories.jpg";
-import categoryArtDecor from "@/assets/category-artdecor.jpg";
 import flagBrazil from "@/assets/flag-brazil.png";
 import { Link } from "react-router-dom";
 import { useTranslation } from "@/lib/translations";
@@ -102,24 +104,24 @@ const ProductCarousel = ({ products, title }: { products: ShopifyProduct[], titl
 
 const CategoryMosaic = ({
   categories,
-  images,
+  imageFor,
   labelFor,
   countLabel,
 }: {
-  categories: { id: CatalogGroupId; count: number }[];
-  images: Record<CatalogGroupId, string>;
-  labelFor: (id: CatalogGroupId) => string;
+  categories: { slug: CategorySlug; count: number }[];
+  imageFor: (slug: CategorySlug) => string;
+  labelFor: (slug: CategorySlug) => string;
   countLabel: (count: number) => string;
 }) => {
   if (categories.length === 0) return null;
 
   const featured = categories.reduce((best, category) => (category.count > best.count ? category : best), categories[0]);
-  const rest = categories.filter((category) => category.id !== featured.id);
+  const rest = categories.filter((category) => category.slug !== featured.slug);
 
-  const tile = (category: { id: CatalogGroupId; count: number }, featuredTile: boolean) => (
+  const tile = (category: { slug: CategorySlug; count: number }, featuredTile: boolean) => (
     <Link
-      key={category.id}
-      to={`/produtos?group=${category.id}`}
+      key={category.slug}
+      to={categoryPath(category.slug)}
       className={
         featuredTile
           ? "group relative col-span-2 block aspect-[8/3] overflow-hidden rounded-xl bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:col-span-1 md:aspect-auto md:h-32 md:rounded-2xl lg:h-36"
@@ -127,7 +129,7 @@ const CategoryMosaic = ({
       }
     >
       <img
-        src={images[category.id]}
+        src={imageFor(category.slug)}
         alt=""
         loading="lazy"
         className="h-full w-full object-cover"
@@ -135,7 +137,7 @@ const CategoryMosaic = ({
       <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/10" />
       <div className={`absolute inset-x-0 bottom-0 text-white ${featuredTile ? "p-3 md:p-2.5 lg:p-3" : "px-2 py-2 md:px-2.5"}`}>
         <h3 className="whitespace-nowrap font-semibold leading-none text-[11px] md:text-xs lg:text-sm">
-          {labelFor(category.id)}
+          {labelFor(category.slug)}
         </h3>
         <p className="mt-0.5 text-[11px] text-white/80 md:text-xs">{countLabel(category.count)}</p>
       </div>
@@ -150,24 +152,14 @@ const CategoryMosaic = ({
   );
 };
 
-const categoryImages: Record<CatalogGroupId, string> = {
-  lebensmittel: categoryGrocery,
-  suessigkeiten: categorySweets,
-  getraenke: categoryBeverages,
-  koerperpflege: categoryHaircare,
-  parfuemerie: categoryPerfumery,
-  koerperBad: categoryBodycare,
-  schmuck: categoryAccessories,
-  arte: categoryArtDecor,
-  casa: categoryArtDecor,
-};
+const fallbackCategoryImage = categoryGrocery;
 
 const Index = () => {
   const { data: products = [], isLoading: loading, isError } = useCatalogProducts();
   const { t } = useTranslation();
   const ui = useUi();
-  const categories = activeCatalogGroups(products);
-  const availableProducts = products.filter(isProductAvailable).slice(0, 12);
+  const categories = activeCategories(products);
+  const availableProducts = products.filter(isProductAvailable);
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -231,11 +223,11 @@ const Index = () => {
             ) : (
               <CategoryMosaic
                 categories={categories.map((category) => ({
-                  id: category.id,
-                  count: groupProductCount(products, category),
+                  slug: category.slug,
+                  count: category.count,
                 }))}
-                images={categoryImages}
-                labelFor={(id) => ui.groups[id]}
+                imageFor={(slug) => CATEGORY_IMAGES[slug] ?? fallbackCategoryImage}
+                labelFor={(slug) => ui.categoryNames[slug]}
                 countLabel={(count) => `${count} ${count === 1 ? t("products.product") : t("products.products")}`}
               />
             )}
@@ -309,6 +301,28 @@ const Index = () => {
                 </div>
               </div>
             </section>
+
+            {categories.map((category) => {
+              const categoryProducts = filterProductsByCategory(products, category.slug).filter(isProductAvailable);
+              if (categoryProducts.length === 0) return null;
+              return (
+                <section key={category.slug} className="border-t py-10">
+                  <div className="container-shop">
+                    <div className="mb-5 flex items-end justify-between gap-4">
+                      <h2 className="text-2xl font-semibold">{ui.categoryNames[category.slug]}</h2>
+                      <Link
+                        to={categoryPath(category.slug)}
+                        className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-primary"
+                      >
+                        {t("home.viewMore")}
+                        <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                      </Link>
+                    </div>
+                    <ProductCarousel products={categoryProducts} title={ui.categoryNames[category.slug]} />
+                  </div>
+                </section>
+              );
+            })}
           </>
         )}
 

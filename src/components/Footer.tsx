@@ -3,10 +3,15 @@ import { Instagram, Mail, Phone, MapPin } from "lucide-react";
 import logo from "@/assets/logo.png";
 import { useTranslation } from "@/lib/translations";
 import { usePageTranslation } from "@/lib/usePageTranslation";
+import { activeCategories, categoryPath, useCatalogProducts } from "@/lib/catalog";
+import { useUi } from "@/lib/uiCopy";
 
 export const Footer = () => {
   const { t } = useTranslation();
   const { tp } = usePageTranslation();
+  const ui = useUi();
+  const { data: products = [] } = useCatalogProducts();
+  const footerCategories = activeCategories(products);
 
   return (
     <footer className="border-t bg-white">
@@ -34,10 +39,27 @@ export const Footer = () => {
 
           <div className="grid w-full max-w-md grid-cols-2 gap-6 lg:contents">
             <div>
+              <h3 className="mb-3 font-semibold">{ui.categories}</h3>
+              <ul className="space-y-2 text-sm">
+                <li>
+                  <Link to="/produtos" className="text-muted-foreground hover:text-primary">
+                    {ui.allProducts}
+                  </Link>
+                </li>
+                {footerCategories.map((category) => (
+                  <li key={category.slug}>
+                    <Link to={categoryPath(category.slug)} className="text-muted-foreground hover:text-primary">
+                      {ui.categoryNames[category.slug]}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
               <h3 className="mb-3 font-semibold">{t("footer.quickLinks")}</h3>
               <ul className="space-y-2 text-sm">
                 <li><Link to="/" className="text-muted-foreground hover:text-primary">{t("nav.home")}</Link></li>
-                <li><Link to="/produtos" className="text-muted-foreground hover:text-primary">{t("nav.allProducts")}</Link></li>
                 <li><Link to="/sobre" className="text-muted-foreground hover:text-primary">{t("nav.about")}</Link></li>
                 <li><Link to="/contato" className="text-muted-foreground hover:text-primary">{t("nav.contact")}</Link></li>
               </ul>
