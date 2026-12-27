@@ -22,7 +22,6 @@ import heroBannerDesktop from "@/assets/hero-banner-desktop.jpg";
 import contactBannerBg from "@/assets/contact-banner-bg.jpg";
 import heroBannerMobile from "@/assets/hero-banner-mobile.jpg";
 import aboutHomeProducts from "@/assets/about-home-products.jpg";
-import categorySweets from "@/assets/category-sweets.jpg";
 import flagBrazil from "@/assets/flag-brazil.png";
 import { Link } from "react-router-dom";
 import { useTranslation } from "@/lib/translations";
@@ -167,16 +166,11 @@ const HomeAboutSection = () => {
     <section className="border-t py-10 md:py-14">
       <div className="container-shop">
         <div className="grid items-center gap-5 rounded-[2rem] border bg-background p-3 shadow-sm sm:p-4 md:grid-cols-2 md:gap-8 md:p-6 lg:gap-12 lg:p-8">
-          <div className="relative">
+          <div>
             <img
               src={aboutHomeProducts}
               alt=""
               className="aspect-square w-full rounded-2xl object-cover object-center"
-            />
-            <img
-              src={categorySweets}
-              alt=""
-              className="absolute right-3 top-3 h-20 w-28 rounded-xl border-4 border-background object-cover shadow-lg sm:h-24 sm:w-32"
             />
           </div>
           <div className="flex flex-col items-center px-3 pb-4 pt-2 text-center md:items-start md:px-2 md:py-2 md:text-left">
