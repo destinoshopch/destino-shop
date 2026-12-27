@@ -39,10 +39,25 @@ function shopifyDevProxy(env: Record<string, string>): Plugin {
               return;
             }
 
-            const headers: Record<string, string> = { "Content-Type": "application/json" };
-            if (token) {
-              headers["X-Shopify-Storefront-Access-Token"] = token;
+            if (!token) {
+              res.statusCode = 503;
+              res.end(
+                JSON.stringify({
+                  errors: [
+                    {
+                      message:
+                        "Catálogo incompleto sem token: defina SHOPIFY_STOREFRONT_TOKEN ou VITE_SHOPIFY_STOREFRONT_TOKEN no .env.local (ou use Connect na Vercel).",
+                    },
+                  ],
+                }),
+              );
+              return;
             }
+
+            const headers: Record<string, string> = {
+              "Content-Type": "application/json",
+              "X-Shopify-Storefront-Access-Token": token,
+            };
 
             const upstream = await fetch(`https://${domain}/api/${version}/graphql.json`, {
               method: "POST",

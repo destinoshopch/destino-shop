@@ -9,11 +9,11 @@ const Shipping = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
-      <main className="flex-1 py-16">
+      <main className="flex-1 py-10 md:py-16">
         <div className="container-shop">
           <div className="max-w-4xl mx-auto">
-            <h1 className="text-4xl font-bold mb-4">{tp("shipping", "title")}</h1>
-            <p className="text-muted-foreground mb-12">{tp("shipping", "subtitle")}</p>
+            <h1 className="mb-4 text-3xl font-bold md:text-4xl">{tp("shipping", "title")}</h1>
+            <p className="text-muted-foreground mb-8 md:mb-12">{tp("shipping", "subtitle")}</p>
 
             <div className="grid md:grid-cols-2 gap-6 mb-12">
               {[

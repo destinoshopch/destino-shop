@@ -36,18 +36,18 @@ const Contact = () => {
     <div className="min-h-screen flex flex-col">
       <Header />
       <main className="flex-1">
-        <section className="bg-secondary py-16">
+        <section className="bg-secondary section-pad-y">
           <div className="container-shop">
-            <div className="max-w-3xl mx-auto text-center">
-              <h1 className="text-4xl md:text-5xl font-bold mb-6">{tp("contact", "title")}</h1>
-              <p className="text-xl text-muted-foreground">{tp("contact", "subtitle")}</p>
+            <div className="mx-auto max-w-3xl text-center">
+              <h1 className="text-balance text-3xl font-bold sm:text-4xl md:text-5xl">{tp("contact", "title")}</h1>
+              <p className="mt-4 text-base text-muted-foreground sm:text-lg md:mt-6 md:text-xl">{tp("contact", "subtitle")}</p>
             </div>
           </div>
         </section>
 
-        <section className="py-16">
+        <section className="section-pad-y">
           <div className="container-shop">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+            <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-12">
               <div>
                 <h2 className="text-2xl font-bold mb-6">{tp("contact", "formTitle")}</h2>
                 <form onSubmit={handleSubmit} className="space-y-6">

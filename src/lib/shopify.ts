@@ -211,6 +211,18 @@ export function sortProductsWithOutOfStockLast(products: ShopifyProduct[]): Shop
   return [...available, ...outOfStock];
 }
 
+/** Embaralha disponíveis; esgotados permanecem no final. */
+export function shuffleProductsWithOutOfStockLast(products: ShopifyProduct[]): ShopifyProduct[] {
+  const available = products.filter(isProductAvailable);
+  const outOfStock = products.filter((product) => !isProductAvailable(product));
+  const shuffled = [...available];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return [...shuffled, ...outOfStock];
+}
+
 const PAGE_SIZE = 50;
 const ACTIVE_PRODUCTS_QUERY = "status:active";
 

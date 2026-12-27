@@ -3,7 +3,8 @@ import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ProductCard } from "@/components/ProductCard";
-import { ShopifyProduct, sortProductsWithOutOfStockLast } from "@/lib/shopify";
+import { ShopifyProduct, shuffleProductsWithOutOfStockLast, sortProductsWithOutOfStockLast } from "@/lib/shopify";
+import productsHeaderBg from "@/assets/products-header-bg.png";
 import {
   activeCategories,
   categoryPath,
@@ -29,15 +30,8 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { useTranslation } from "@/lib/translations";
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
 import { Link, Navigate } from "react-router-dom";
+import { productGridWithSidebarClass } from "@/lib/responsiveLayout";
 
 const PAGE_SIZE = 24;
 const NO_PRODUCTS: ShopifyProduct[] = [];
@@ -65,6 +59,8 @@ const Products = () => {
 
   const CATEGORY_LIST = useMemo(() => activeCategories(products), [products]);
 
+  const shuffledCatalog = useMemo(() => shuffleProductsWithOutOfStockLast(products), [products]);
+
   useEffect(() => {
     setSearchTerm(searchParams.get("q") || "");
     if (lockedSlug) {
@@ -75,7 +71,7 @@ const Products = () => {
   }, [searchParams, lockedSlug, routeSlug]);
 
   useEffect(() => {
-    let result = [...products];
+    let result = [...(sortBy === "featured" ? shuffledCatalog : products)];
 
     if (lockedSlug) {
       result = filterProductsByCategory(result, lockedSlug);
@@ -120,7 +116,7 @@ const Products = () => {
     result = sortProductsWithOutOfStockLast(result);
     setFilteredProducts(result);
     setVisibleCount(PAGE_SIZE);
-  }, [products, searchTerm, sortBy, minPrice, maxPrice, selectedSlugs, lockedSlug]);
+  }, [products, shuffledCatalog, searchTerm, sortBy, minPrice, maxPrice, selectedSlugs, lockedSlug]);
 
   const toggleSlug = (slug: CategorySlug) => {
     if (lockedSlug) return;
@@ -128,6 +124,15 @@ const Products = () => {
       prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug]
     );
   };
+
+  const selectAllProducts = () => {
+    setSelectedSlugs([]);
+    if (lockedSlug) {
+      navigate("/produtos");
+    }
+  };
+
+  const showingAllProducts = !lockedSlug && selectedSlugs.length === 0;
 
   const clearFilters = () => {
     setSearchTerm("");
@@ -149,6 +154,22 @@ const Products = () => {
       <div>
         <h3 className="mb-2 px-1 text-xs font-medium text-muted-foreground">{ui.categories}</h3>
         <div className="space-y-1">
+          <div className="flex items-center gap-2 rounded-xl px-2 py-1.5 hover:bg-secondary">
+            <Checkbox
+              id={`${scope}-cat-all`}
+              checked={showingAllProducts}
+              onCheckedChange={(checked) => {
+                if (checked) selectAllProducts();
+              }}
+            />
+            <label
+              htmlFor={`${scope}-cat-all`}
+              className="min-w-0 flex-1 cursor-pointer select-none text-sm font-medium"
+            >
+              {ui.allProducts}
+            </label>
+            <span className="text-xs text-muted-foreground">{products.length}</span>
+          </div>
           {CATEGORY_LIST.map((cat) => (
             <div key={cat.slug} className="flex items-center gap-2 rounded-xl px-2 py-1.5 hover:bg-secondary">
               <Checkbox
@@ -215,30 +236,14 @@ const Products = () => {
       <Header />
 
       <main id="conteudo" className="flex-1">
-        <section className="py-6 border-b bg-gradient-to-r from-secondary/40 to-secondary/20">
-          <div className="container-shop">
-            {lockedSlug && (
-              <Breadcrumb className="mb-4">
-                <BreadcrumbList>
-                  <BreadcrumbItem>
-                    <BreadcrumbLink asChild>
-                      <Link to="/">{t("nav.home")}</Link>
-                    </BreadcrumbLink>
-                  </BreadcrumbItem>
-                  <BreadcrumbSeparator />
-                  <BreadcrumbItem>
-                    <BreadcrumbLink asChild>
-                      <Link to="/produtos">{ui.allProducts}</Link>
-                    </BreadcrumbLink>
-                  </BreadcrumbItem>
-                  <BreadcrumbSeparator />
-                  <BreadcrumbItem>
-                    <BreadcrumbPage>{pageTitle}</BreadcrumbPage>
-                  </BreadcrumbItem>
-                </BreadcrumbList>
-              </Breadcrumb>
-            )}
-            <h1 className="text-2xl md:text-3xl font-bold text-center">{pageTitle}</h1>
+        <section className="relative overflow-hidden border-b py-6 md:py-10">
+          <img
+            src={productsHeaderBg}
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover object-right object-top md:object-center md:object-top"
+          />
+          <div className="container-shop relative">
+            <h1 className="text-center text-2xl font-bold text-foreground md:text-3xl">{pageTitle}</h1>
           </div>
         </section>
 
@@ -257,7 +262,7 @@ const Products = () => {
                 </div>
                 <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
                   <SheetTrigger asChild>
-                    <Button variant="outline" className="h-11 shrink-0 px-4 md:hidden">
+                    <Button variant="outline" className="h-11 shrink-0 px-4 lg:hidden">
                       <SlidersHorizontal className="h-4 w-4" />
                       {t("products.filters")}
                       {selectedSlugs.length > 0 && !lockedSlug && (
@@ -291,7 +296,7 @@ const Products = () => {
             </div>
 
             <div className="flex gap-6 lg:gap-8">
-              <aside className="hidden w-60 shrink-0 md:block">
+              <aside className="hidden w-56 shrink-0 lg:block xl:w-60">
                 <div className="sticky top-20 flex max-h-[calc(100vh-6.5rem)] flex-col overflow-hidden rounded-2xl border bg-card shadow-sm">
                   <div className="flex items-center justify-between gap-2 border-b px-4 py-3">
                     <h2 className="text-sm font-semibold">{t("products.filters")}</h2>
@@ -311,7 +316,7 @@ const Products = () => {
 
               <div className="flex-1">
                 {loading ? (
-                  <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
+                  <div className={productGridWithSidebarClass}>
                     {[...Array(8)].map((_, i) => (
                       <div key={i} className="space-y-3">
                         <Skeleton className="aspect-square w-full rounded-lg" />
@@ -344,7 +349,7 @@ const Products = () => {
                       {t("products.showing")} {filteredProducts.length}{" "}
                       {filteredProducts.length !== 1 ? t("products.products") : t("products.product")}
                     </div>
-                    <div className="grid grid-cols-2 items-stretch gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
+                    <div className={productGridWithSidebarClass}>
                       {filteredProducts.slice(0, visibleCount).map((product) => (
                         <ProductCard key={product.node.id} product={product} />
                       ))}

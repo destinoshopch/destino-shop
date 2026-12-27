@@ -53,7 +53,7 @@ export const ProductCard = ({ product }: ProductCardProps) => {
   };
 
   return (
-    <Card className="group relative flex h-full flex-col overflow-hidden rounded-2xl border bg-card shadow-sm">
+    <Card className="group relative flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border bg-card shadow-sm">
       <Link to={`/produto/${node.handle}`} className="block">
         <div className="relative aspect-square overflow-hidden bg-secondary/40">
           {image ? (

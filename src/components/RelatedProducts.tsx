@@ -17,6 +17,7 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import { Skeleton } from "@/components/ui/skeleton";
+import { productCarouselBasisClass, productGridFullClass } from "@/lib/responsiveLayout";
 
 interface RelatedProductsProps {
   currentProductHandle: string;
@@ -73,10 +74,10 @@ export const RelatedProducts = ({ currentProductHandle, productType }: RelatedPr
 
   if (loading) {
     return (
-      <section className="py-12 border-t">
+      <section className="border-t section-pad-y">
         <div className="container-shop">
-          <h2 className="text-2xl font-bold mb-8">{t("productDetail.relatedProducts")}</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <h2 className="mb-6 text-xl font-bold md:mb-8 md:text-2xl">{t("productDetail.relatedProducts")}</h2>
+          <div className={productGridFullClass}>
             {[...Array(4)].map((_, i) => (
               <div key={i} className="space-y-3">
                 <Skeleton className="aspect-square w-full rounded-lg" />
@@ -95,9 +96,9 @@ export const RelatedProducts = ({ currentProductHandle, productType }: RelatedPr
   }
 
   return (
-    <section className="py-12 border-t bg-secondary/20">
+    <section className="border-t bg-secondary/20 section-pad-y">
       <div className="container-shop">
-        <h2 className="text-2xl font-bold mb-8 text-center">
+        <h2 className="mb-6 text-center text-xl font-bold md:mb-8 md:text-2xl">
           {t("productDetail.relatedProducts")}
         </h2>
         
@@ -106,9 +107,9 @@ export const RelatedProducts = ({ currentProductHandle, productType }: RelatedPr
             align: "start",
             dragFree: true,
           }}
-          className="w-full"
+          className="w-full shop-bleed-x"
         >
-          <CarouselContent className="-ml-3">
+          <CarouselContent className="-ml-4 md:-ml-4">
             {products.map((product) => {
               const { node } = product;
               const price = node.priceRange.minVariantPrice;
@@ -120,10 +121,7 @@ export const RelatedProducts = ({ currentProductHandle, productType }: RelatedPr
               const defaultVariant = node.variants.edges[0]?.node;
 
               return (
-                <CarouselItem
-                  key={node.id}
-                  className="basis-[46%] pl-3 sm:basis-[32%] md:basis-[24%] lg:basis-[19%]"
-                >
+                <CarouselItem key={node.id} className={productCarouselBasisClass}>
                   <Card className="group h-full overflow-hidden rounded-2xl border bg-card shadow-sm">
                     <Link to={`/produto/${node.handle}`}>
                       <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-secondary/30 to-secondary/10">
@@ -182,8 +180,8 @@ export const RelatedProducts = ({ currentProductHandle, productType }: RelatedPr
               );
             })}
           </CarouselContent>
-          <CarouselPrevious className="hidden md:flex -left-4" />
-          <CarouselNext className="hidden md:flex -right-4" />
+          <CarouselPrevious className="left-1 hidden md:flex" />
+          <CarouselNext className="right-1 hidden md:flex" />
         </Carousel>
       </div>
     </section>

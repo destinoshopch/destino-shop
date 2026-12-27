@@ -73,21 +73,21 @@ export const Header = () => {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-      <div className="container-shop flex h-16 items-center justify-center gap-2 md:gap-3">
-        <Link to="/" className="mr-auto flex shrink-0 items-center md:mr-0" aria-label="Destino Shop">
-          <img src={logo} alt="Destino Shop" className="h-10 w-auto md:h-12" />
+      <div className="container-shop flex h-14 min-h-14 min-w-0 items-center gap-2 sm:h-16 sm:min-h-16 sm:gap-3 lg:h-[4.75rem] lg:gap-5 xl:gap-7 2xl:gap-8">
+        <Link to="/" className="mr-auto flex shrink-0 items-center lg:mr-0" aria-label="Destino Shop">
+          <img src={logo} alt="Destino Shop" className="h-12 w-auto sm:h-14 lg:h-[4.25rem]" />
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex" aria-label={ui.categories}>
-          <Button variant="ghost" className="px-3" asChild>
+        <nav className="hidden items-center lg:flex lg:gap-0.5 xl:gap-1 2xl:gap-1.5" aria-label={ui.categories}>
+          <Button variant="ghost" className="h-10 px-2.5 text-sm xl:px-3.5 xl:text-[0.95rem]" asChild>
             <Link to="/">{t("nav.home")}</Link>
           </Button>
-          <Button variant="ghost" className="px-3" asChild>
+          <Button variant="ghost" className="h-10 px-2.5 text-sm xl:px-3.5 xl:text-[0.95rem]" asChild>
             <Link to="/produtos">{ui.allProducts}</Link>
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="gap-1 px-3">
+              <Button variant="ghost" className="h-10 gap-1 px-2.5 text-sm xl:px-3.5 xl:text-[0.95rem]">
                 {ui.categories}
                 <ChevronDown className="h-4 w-4 opacity-70" />
               </Button>
@@ -107,7 +107,7 @@ export const Header = () => {
               })}
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button variant="ghost" className="px-3" asChild>
+          <Button variant="ghost" className="h-10 px-2.5 text-sm xl:px-3.5 xl:text-[0.95rem]" asChild>
             <Link to="/foods" className="gap-2">
               <UtensilsCrossed className="h-4 w-4" />
               {ui.foods}
@@ -115,25 +115,30 @@ export const Header = () => {
           </Button>
         </nav>
 
-        <div className="hidden h-11 w-64 min-w-0 items-center rounded-full border bg-secondary/50 pl-3 md:flex">
-          <form onSubmit={submitSearch} className="min-w-0 flex-1" role="search">
-            <label className="relative block">
+        <div className="hidden min-w-0 flex-1 lg:flex">
+          <form
+            onSubmit={submitSearch}
+            className="flex h-11 w-full min-w-[12rem] items-center rounded-full border bg-secondary/50 pl-4 pr-2 xl:h-12"
+            role="search"
+          >
+            <label className="relative min-w-0 flex-1">
               <span className="sr-only">{ui.searchLabel}</span>
               <Search className="pointer-events-none absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={ui.searchPlaceholder}
-                className="h-10 border-0 bg-transparent pl-6 shadow-none focus-visible:ring-0"
+                className="h-10 border-0 bg-transparent pl-7 shadow-none focus-visible:ring-0 xl:h-11"
               />
             </label>
           </form>
-          <span className="h-5 w-px bg-border" aria-hidden="true" />
-          <HeaderLanguageSelector />
         </div>
 
-        <div className="ml-auto flex items-center gap-1 md:ml-0">
-          <div className="md:hidden">
+        <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1 lg:ml-0 lg:gap-2">
+          <div className="lg:hidden">
+            <HeaderLanguageSelector />
+          </div>
+          <div className="hidden lg:block">
             <HeaderLanguageSelector />
           </div>
           <CartDrawer />

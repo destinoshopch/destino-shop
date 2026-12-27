@@ -73,9 +73,10 @@ const Foods = () => {
   ];
 
   return (
-    <div className="min-h-screen overflow-hidden bg-background hyphens-none text-balance">
+    <div className="flex min-h-screen flex-col bg-background hyphens-none text-balance">
       <Header />
 
+      <main id="conteudo" className="flex-1">
       <section className="bg-gradient-to-b from-secondary/50 via-background to-background py-8 md:py-12">
         <div className="container-shop">
           <div className="mx-auto flex max-w-5xl flex-col items-center gap-5 text-center md:gap-6">
@@ -103,7 +104,7 @@ const Foods = () => {
             </div>
 
             <div className="flex w-full flex-col items-center gap-4">
-              <h1 className="whitespace-nowrap text-[clamp(1.05rem,4.2vw,3rem)] font-bold leading-none tracking-tight text-foreground">
+              <h1 className="max-w-full text-balance text-[clamp(1.15rem,4.6vw,3rem)] font-bold leading-tight tracking-tight text-foreground">
                 {t("foods.heroTitle")}{" "}
                 <span className="text-primary">{t("foods.heroSubtitle")}</span>
               </h1>
@@ -271,6 +272,7 @@ const Foods = () => {
           </div>
         </div>
       </section>
+      </main>
 
       <Footer />
     </div>

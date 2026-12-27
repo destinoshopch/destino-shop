@@ -167,9 +167,9 @@ const ProductDetail = () => {
     <div className="min-h-screen flex flex-col">
       <Header />
       
-      <main id="conteudo" className="flex-1 py-8">
+      <main id="conteudo" className="flex-1 py-6 md:py-8 lg:py-10">
         <div className="container-shop">
-          <Breadcrumb className="mb-6">
+          <Breadcrumb className="mb-4 overflow-x-auto whitespace-nowrap pb-1 md:mb-6">
             <BreadcrumbList>
               <BreadcrumbItem>
                 <BreadcrumbLink asChild>

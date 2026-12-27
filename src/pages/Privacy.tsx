@@ -9,10 +9,10 @@ const Privacy = () => {
     <div className="min-h-screen flex flex-col">
       <Header />
       <main className="flex-1">
-        <section className="py-16">
+        <section className="py-10 md:py-16">
           <div className="container-shop">
             <div className="max-w-4xl mx-auto">
-              <h1 className="text-4xl font-bold mb-8">{tp("privacy", "title")}</h1>
+              <h1 className="mb-8 text-3xl font-bold md:text-4xl">{tp("privacy", "title")}</h1>
               <div className="prose prose-lg max-w-none space-y-6 text-muted-foreground">
                 <section>
                   <h2 className="text-2xl font-semibold text-foreground mb-4">{tp("privacy", "s1Title")}</h2>

@@ -91,6 +91,21 @@ All colors MUST be HSL.
     @apply border-border;
   }
 
+  html {
+    width: 100%;
+  }
+
+  body,
+  #root {
+    width: 100%;
+    min-width: 0;
+  }
+
+  img,
+  video {
+    max-width: 100%;
+  }
+
   body {
     @apply bg-background text-foreground antialiased;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -128,10 +143,41 @@ All colors MUST be HSL.
 
 @layer utilities {
   .container-shop {
-    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+    --shop-pad-x: max(1rem, env(safe-area-inset-left, 0px));
+    --shop-pad-x-end: max(1rem, env(safe-area-inset-right, 0px));
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding-left: var(--shop-pad-x);
+    padding-right: var(--shop-pad-x-end);
+  }
+
+  .shop-bleed-x {
+    margin-left: calc(-1 * var(--shop-pad-x, 1rem));
+    margin-right: calc(-1 * var(--shop-pad-x-end, 1rem));
+    padding-left: var(--shop-pad-x, 1rem);
+    padding-right: var(--shop-pad-x-end, 1rem);
+  }
+
+  .section-pad-y {
+    @apply py-8 md:py-10 lg:py-12;
   }
 
   .text-balance {
     text-wrap: balance;
+  }
+}
+
+@media (min-width: 640px) {
+  .container-shop {
+    --shop-pad-x: max(1.5rem, env(safe-area-inset-left, 0px));
+    --shop-pad-x-end: max(1.5rem, env(safe-area-inset-right, 0px));
+  }
+}
+
+@media (min-width: 1024px) {
+  .container-shop {
+    --shop-pad-x: max(2rem, env(safe-area-inset-left, 0px));
+    --shop-pad-x-end: max(2rem, env(safe-area-inset-right, 0px));
   }
 }

@@ -11,14 +11,14 @@ const About = () => {
       <Header />
       
       <main className="flex-1">
-        <section className="py-16 bg-gradient-subtle border-b">
+        <section className="border-b bg-gradient-subtle section-pad-y">
           <div className="container-shop">
-            <h1 className="text-5xl md:text-6xl font-bold mb-6 text-center">{tp("about", "title")}</h1>
-            <p className="text-xl text-center text-muted-foreground max-w-3xl mx-auto">{tp("about", "subtitle")}</p>
+            <h1 className="text-balance text-center text-3xl font-bold sm:text-4xl md:text-5xl lg:text-6xl">{tp("about", "title")}</h1>
+            <p className="mx-auto mt-4 max-w-3xl text-center text-base text-muted-foreground sm:text-lg md:mt-6 md:text-xl">{tp("about", "subtitle")}</p>
           </div>
         </section>
 
-        <section className="py-16">
+        <section className="section-pad-y">
           <div className="container-shop">
             <div className="max-w-4xl mx-auto space-y-6 text-lg text-muted-foreground">
               <p className="text-xl leading-relaxed">{tp("about", "story1")}</p>
@@ -28,9 +28,9 @@ const About = () => {
           </div>
         </section>
 
-        <section className="py-16 bg-secondary/20">
+        <section className="bg-secondary/20 section-pad-y">
           <div className="container-shop">
-            <div className="grid md:grid-cols-3 gap-8">
+            <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-3">
               <div className="text-center space-y-4">
                 <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto">
                   <Target className="h-8 w-8 text-primary" />
@@ -65,7 +65,7 @@ const About = () => {
 
         <section className="py-16">
           <div className="container-shop">
-            <h2 className="text-4xl font-bold mb-12 text-center">{tp("about", "specialTitle")}</h2>
+            <h2 className="mb-8 text-center text-2xl font-bold sm:mb-12 sm:text-3xl md:text-4xl">{tp("about", "specialTitle")}</h2>
             <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
               {[1, 2, 3, 4].map((i) => (
                 <div key={i} className="flex gap-4">
@@ -82,8 +82,8 @@ const About = () => {
 
         <section className="py-16 bg-gradient-primary text-primary-foreground">
           <div className="container-shop text-center">
-            <h2 className="text-4xl font-bold mb-4">{tp("about", "ctaTitle")}</h2>
-            <p className="text-xl mb-8 opacity-90">{tp("about", "ctaText")}</p>
+            <h2 className="mb-4 text-2xl font-bold sm:text-3xl md:text-4xl">{tp("about", "ctaTitle")}</h2>
+            <p className="mb-8 text-base opacity-90 sm:text-lg md:text-xl">{tp("about", "ctaText")}</p>
           </div>
         </section>
       </main>
