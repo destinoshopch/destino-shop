@@ -4,8 +4,22 @@ import { useLanguageStore } from "@/lib/translations";
 import { useUi } from "@/lib/uiCopy";
 import { getCategoryBySlug } from "@/lib/catalog";
 import { categoryMetaDescription } from "@/lib/categoryLabels";
+import { applyDocumentMeta } from "@/lib/documentMeta";
+import { ogLocale, seoDescriptions } from "@/lib/seoCopy";
 
-const SITE = "https://destinoshop.ch";
+const KNOWN_PATHS = new Set([
+  "/",
+  "/produtos",
+  "/sobre",
+  "/contato",
+  "/envio",
+  "/devolucao",
+  "/privacidade",
+  "/termos",
+  "/faq",
+  "/foods",
+  "/links",
+]);
 
 export const DocumentMeta = () => {
   const { pathname } = useLocation();
@@ -14,6 +28,12 @@ export const DocumentMeta = () => {
 
   useEffect(() => {
     document.documentElement.lang = language;
+    const seo = seoDescriptions(language);
+    const locale = ogLocale(language);
+
+    if (pathname.startsWith("/produto/")) {
+      return;
+    }
 
     const titleByPath: Record<string, string> = {
       "/": ui.metaHome,
@@ -29,37 +49,51 @@ export const DocumentMeta = () => {
       "/links": ui.metaLinks,
     };
 
-    let title = titleByPath[pathname] || "Destino Shop";
-    let description: string | null = null;
+    const descriptionByPath: Record<string, string> = {
+      "/": seo.home,
+      "/produtos": seo.shop,
+      "/sobre": seo.about,
+      "/contato": seo.contact,
+      "/envio": seo.shipping,
+      "/devolucao": seo.returns,
+      "/privacidade": seo.privacy,
+      "/termos": seo.terms,
+      "/faq": seo.faq,
+      "/foods": seo.foods,
+      "/links": seo.links,
+    };
 
-    if (pathname.startsWith("/produto/")) {
-      title = ui.metaProduct;
-    } else if (pathname.startsWith("/categoria/")) {
+    let title = titleByPath[pathname] || "Destino Shop";
+    let description = descriptionByPath[pathname] || seo.home;
+    let robots = "index, follow";
+
+    if (pathname.startsWith("/categoria/")) {
       const slug = pathname.replace("/categoria/", "").split("/")[0];
       const category = getCategoryBySlug(slug);
       if (category) {
         const label = ui.categoryNames[category.slug as keyof typeof ui.categoryNames];
         title = `${label} | Destino Shop`;
         description = categoryMetaDescription(language, label);
+      } else {
+        title = "Destino Shop";
+        description = seo.notFound;
+        robots = "noindex, follow";
       }
+    } else if (pathname === "/links") {
+      robots = "noindex, follow";
+    } else if (!KNOWN_PATHS.has(pathname)) {
+      title = `404 | Destino Shop`;
+      description = seo.notFound;
+      robots = "noindex, follow";
     }
 
-    document.title = title;
-
-    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-    if (canonical) {
-      canonical.href = `${SITE}${pathname}`;
-    }
-
-    let metaDescription = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-    if (!metaDescription) {
-      metaDescription = document.createElement("meta");
-      metaDescription.setAttribute("name", "description");
-      document.head.appendChild(metaDescription);
-    }
-    if (description) {
-      metaDescription.setAttribute("content", description);
-    }
+    applyDocumentMeta({
+      title,
+      description,
+      path: pathname,
+      locale,
+      robots,
+    });
   }, [language, pathname, ui]);
 
   return null;

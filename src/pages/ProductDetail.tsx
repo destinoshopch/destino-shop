@@ -10,9 +10,11 @@ import { ChevronLeft, Minus, Plus, ShoppingCart } from "lucide-react";
 import { toast } from "sonner";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RelatedProducts } from "@/components/RelatedProducts";
-import { useTranslation } from "@/lib/translations";
+import { useLanguageStore, useTranslation } from "@/lib/translations";
 import { useProductTranslation } from "@/hooks/useProductTranslation";
 import { useFormatMoney } from "@/lib/money";
+import { applyDocumentMeta } from "@/lib/documentMeta";
+import { ogLocale, seoDescriptions } from "@/lib/seoCopy";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -36,6 +38,7 @@ const ProductDetail = () => {
   const { t } = useTranslation();
   const formatMoney = useFormatMoney();
   const ui = useUi();
+  const language = useLanguageStore((state) => state.language);
 
   useEffect(() => {
     const loadProduct = async () => {
@@ -61,14 +64,43 @@ const ProductDetail = () => {
   );
 
   useEffect(() => {
-    if (!product || !selectedVariant) return;
+    const seo = seoDescriptions(language);
+    const locale = ogLocale(language);
+    const path = handle ? `/produto/${handle}` : "/produtos";
+
+    if (!product) {
+      applyDocumentMeta({
+        title: ui.metaProduct,
+        description: seo.product,
+        path,
+        type: "product",
+        locale,
+        robots: loading ? "index, follow" : "noindex, follow",
+      });
+      return;
+    }
+
+    const images = (product.images?.edges || []).map((image: { node: { url: string } }) => image.node.url);
+    const plainDescription = (product.description || seo.product).replace(/\s+/g, " ").trim();
+    const description =
+      plainDescription.length > 160 ? `${plainDescription.slice(0, 157).trim()}...` : plainDescription;
+
+    applyDocumentMeta({
+      title: `${product.title} | Destino Shop`,
+      description,
+      path,
+      image: images[0],
+      type: "product",
+      locale,
+    });
+
+    if (!selectedVariant) return;
     const scriptId = "product-jsonld";
     const existing = document.getElementById(scriptId);
     existing?.remove();
     const script = document.createElement("script");
     script.id = scriptId;
     script.type = "application/ld+json";
-    const images = (product.images?.edges || []).map((image: { node: { url: string } }) => image.node.url);
     script.text = JSON.stringify({
       "@context": "https://schema.org",
       "@type": "Product",
@@ -87,11 +119,10 @@ const ProductDetail = () => {
       },
     });
     document.head.appendChild(script);
-    document.title = `${product.title} | Destino Shop`;
     return () => {
       script.remove();
     };
-  }, [product, selectedVariant]);
+  }, [handle, language, loading, product, selectedVariant, ui.metaProduct]);
 
   const handleAddToCart = () => {
     if (!product || !selectedVariant) return;

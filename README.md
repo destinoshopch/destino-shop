@@ -1,73 +1,36 @@
-# Welcome to your Lovable project
+# Destino Shop
 
-## Project info
+Loja online de produtos brasileiros na Suíça: [https://destinoshop.ch](https://destinoshop.ch).
 
-**URL**: https://lovable.dev/projects/891bf892-58f1-4f57-bc8c-3f17ae0aaadd
+O catálogo e o checkout usam a Shopify Storefront API. O pagamento acontece no checkout hospedado da Shopify. Não há conta de cliente nem checkout próprio neste projeto.
 
-## How can I edit this code?
+## Stack
 
-There are several ways of editing your application.
+- Vite, React, TypeScript, Tailwind CSS e shadcn/ui
+- React Router, Zustand e TanStack Query
+- Função serverless em `api/shopify` na Vercel
 
-**Use Lovable**
+## Desenvolvimento
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/891bf892-58f1-4f57-bc8c-3f17ae0aaadd) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+É preciso Node.js 18 ou superior.
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+npm install
+cp .env.example .env.local
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+Preencha `SHOPIFY_STOREFRONT_TOKEN` ou `VITE_SHOPIFY_STOREFRONT_TOKEN` em `.env.local` para carregar o catálogo completo. Sem token, a Storefront devolve só parte dos produtos.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+O servidor local sobe em `http://localhost:8080`.
 
-**Use GitHub Codespaces**
+## Scripts
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+- `npm run dev` — servidor de desenvolvimento
+- `npm run build` — build de produção
+- `npm run preview` — pré-visualização do build
+- `npm run lint` — ESLint
 
-## What technologies are used for this project?
+## Produção
 
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/891bf892-58f1-4f57-bc8c-3f17ae0aaadd) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+O deploy previsto é na Vercel, com rewrite SPA em `vercel.json`. As variáveis de servidor (`SHOPIFY_STOREFRONT_TOKEN`, `SHOPIFY_STORE_DOMAIN`, `SHOPIFY_API_VERSION`) ficam só no ambiente da Vercel, nunca no bundle do cliente.

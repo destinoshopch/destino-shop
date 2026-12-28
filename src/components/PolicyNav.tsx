@@ -16,8 +16,12 @@ export const PolicyNav = () => {
   const navRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const active = navRef.current?.querySelector<HTMLElement>("[aria-current='page']");
-    active?.scrollIntoView({ inline: "center", block: "nearest" });
+    const nav = navRef.current;
+    const active = nav?.querySelector<HTMLElement>("[aria-current='page']");
+    if (!nav || !active) return;
+
+    const left = active.offsetLeft - (nav.clientWidth - active.clientWidth) / 2;
+    nav.scrollTo({ left: Math.max(0, left), behavior: "auto" });
   }, [pathname]);
 
   return (

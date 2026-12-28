@@ -11,7 +11,7 @@ O projeto não é um repositório Git. Nada foi descartado. A stack não foi tro
 - Estado do carrinho com Zustand, persistido em `localStorage`.
 - Catálogo e checkout pela Shopify Storefront API (`shop-destinohub-ch-12soc.myshopify.com`), moeda CHF.
 - Tradução de interface já existente em `src/lib/translations.ts` e `src/lib/pageTranslations.ts` (de, fr, it, en, pt, es). Alemão continua o padrão.
-- Tradução automática de títulos de produto via função Supabase `translate`. Sem `.env`, o cliente Supabase não é criado e os títulos permanecem no idioma original do catálogo.
+- Os títulos e descrições de produto permanecem no idioma original do catálogo Shopify.
 - Não há login, conta de cliente nem checkout próprio. O pagamento acontece no checkout hospedado da Shopify.
 
 ## Estrutura
