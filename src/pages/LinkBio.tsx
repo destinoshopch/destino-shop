@@ -42,7 +42,7 @@ const LinkBio = () => {
       <div className="relative z-10 flex w-full max-w-sm flex-col items-center rounded-3xl border bg-background px-5 py-8">
         <img src={logo} alt="" className="h-36 w-auto" />
         <h1 className="sr-only">Destino Shop</h1>
-        <p className="mt-4 max-w-[16rem] text-balance text-center text-base font-medium leading-snug text-foreground">
+        <p className="mt-4 max-w-[16rem] whitespace-pre-line text-balance text-center text-base font-medium leading-snug text-foreground">
           {t("home.heroBanner1Subtitle")}
         </p>
 

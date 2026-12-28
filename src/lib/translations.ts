@@ -43,7 +43,7 @@ const translations = {
     },
     home: {
       heroBanner1Title: "Produtos Brasileiros Autênticos",
-      heroBanner1Subtitle: "Qualidade e sabor do Brasil direto na Suíça",
+      heroBanner1Subtitle: "Qualidade e sabor do Brasil\ndireto na Suíça",
       heroBanner1CTA: "Compre Agora",
       heroBanner2Title: "Cremes, Perfumes e Muito Mais",
       heroBanner2Subtitle: "Avon e Natura com entrega rápida",
@@ -224,7 +224,7 @@ const translations = {
     },
     home: {
       heroBanner1Title: "Authentic Brazilian Products",
-      heroBanner1Subtitle: "Quality and flavor from Brazil direct to Switzerland",
+      heroBanner1Subtitle: "Quality and flavor from Brazil\ndirect to Switzerland",
       heroBanner1CTA: "Shop Now",
       heroBanner2Title: "Creams, Perfumes and More",
       heroBanner2Subtitle: "Avon and Natura with fast delivery",
@@ -405,7 +405,7 @@ const translations = {
     },
     home: {
       heroBanner1Title: "Produits Brésiliens Authentiques",
-      heroBanner1Subtitle: "Qualité et saveur du Brésil directement en Suisse",
+      heroBanner1Subtitle: "Qualité et saveur du Brésil\ndirectement en Suisse",
       heroBanner1CTA: "Acheter Maintenant",
       heroBanner2Title: "Crèmes, Parfums et Plus",
       heroBanner2Subtitle: "Avon et Natura avec livraison rapide",
@@ -586,7 +586,7 @@ const translations = {
     },
     home: {
       heroBanner1Title: "Authentische Brasilianische Produkte",
-      heroBanner1Subtitle: "Qualität und Geschmack aus Brasilien direkt in die Schweiz",
+      heroBanner1Subtitle: "Qualität und Geschmack aus Brasilien\ndirekt in die Schweiz",
       heroBanner1CTA: "Jetzt Kaufen",
       heroBanner2Title: "Cremes, Parfums und Mehr",
       heroBanner2Subtitle: "Avon und Natura mit schneller Lieferung",
@@ -767,7 +767,7 @@ const translations = {
     },
     home: {
       heroBanner1Title: "Prodotti Brasiliani Autentici",
-      heroBanner1Subtitle: "Qualità e sapore del Brasile direttamente in Svizzera",
+      heroBanner1Subtitle: "Qualità e sapore del Brasile\ndirettamente in Svizzera",
       heroBanner1CTA: "Acquista Ora",
       heroBanner2Title: "Creme, Profumi e Altro",
       heroBanner2Subtitle: "Avon e Natura con consegna rapida",
@@ -948,7 +948,7 @@ const translations = {
     },
     home: {
       heroBanner1Title: "Productos Brasileños Auténticos",
-      heroBanner1Subtitle: "Calidad y sabor de Brasil directo en Suiza",
+      heroBanner1Subtitle: "Calidad y sabor de Brasil\ndirecto en Suiza",
       heroBanner1CTA: "Comprar Ahora",
       heroBanner2Title: "Cremas, Perfumes y Mucho Más",
       heroBanner2Subtitle: "Avon y Natura con entrega rápida",

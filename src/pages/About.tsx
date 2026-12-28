@@ -10,7 +10,7 @@ const About = () => {
     <div className="min-h-screen flex flex-col">
       <Header />
       
-      <main className="flex-1">
+      <main id="conteudo" className="flex-1">
         <section className="border-b bg-gradient-subtle section-pad-y">
           <div className="container-shop">
             <h1 className="heading-page text-center">{tp("about", "title")}</h1>

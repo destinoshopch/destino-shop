@@ -122,7 +122,7 @@ const ProductDetail = () => {
     return (
       <div className="min-h-screen flex flex-col">
         <Header />
-        <main className="flex-1 py-12">
+        <main id="conteudo" className="flex-1 py-12">
           <div className="container-shop">
             <Skeleton className="h-8 w-32 mb-8" />
             <div className="grid grid-cols-1 gap-8 md:grid-cols-2 md:items-start md:gap-10 lg:gap-12">
@@ -145,7 +145,7 @@ const ProductDetail = () => {
     return (
       <div className="min-h-screen flex flex-col">
         <Header />
-        <main className="flex-1 py-12">
+        <main id="conteudo" className="flex-1 py-12">
           <div className="container-shop text-center">
             <h1 className="heading-page mb-4">{t("productDetail.notFound")}</h1>
             <Button asChild>

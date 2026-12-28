@@ -149,7 +149,7 @@ export const RelatedProducts = ({ currentProductHandle, productType }: RelatedPr
 
                     <CardContent className="flex flex-1 flex-col gap-1.5 p-3 sm:p-3.5 md:p-4">
                       <Link to={`/produto/${node.handle}`}>
-                        <h3 className="heading-card line-clamp-2 min-h-[2.7em] transition-colors group-hover:text-primary">
+                        <h3 className="heading-card line-clamp-2 min-h-[2.7em]">
                           {node.title}
                         </h3>
                       </Link>

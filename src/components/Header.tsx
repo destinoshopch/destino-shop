@@ -6,6 +6,7 @@ import {
   Candy,
   ChevronDown,
   Coffee,
+  Cookie,
   Gem,
   GlassWater,
   Home,
@@ -45,7 +46,7 @@ const categoryIcons: Partial<Record<CategorySlug, LucideIcon>> = {
   mercearia: Apple,
   "graos-e-farinhas": Wheat,
   "temperos-molhos-e-conservas": Soup,
-  "biscoitos-e-snacks": Candy,
+  "biscoitos-e-snacks": Cookie,
   "balas-e-doces": Candy,
   bebidas: GlassWater,
   "chimarrao-e-chas": Coffee,
@@ -76,9 +77,9 @@ export const Header = () => {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-      <div className="container-shop flex h-14 min-h-14 min-w-0 items-center gap-2 sm:h-16 sm:min-h-16 sm:gap-3 lg:h-16 lg:gap-3 xl:h-[4.5rem] xl:gap-5 2xl:h-[4.75rem] 2xl:gap-6">
+      <div className="container-shop flex h-16 min-h-16 min-w-0 items-center gap-2 sm:gap-3 lg:h-16 lg:gap-3 xl:h-[4.5rem] xl:gap-5 2xl:h-[4.75rem] 2xl:gap-6">
         <Link to="/" className="mr-auto flex shrink-0 items-center lg:mr-0" aria-label="Destino Shop">
-          <img src={logo} alt="Destino Shop" className="h-[3.25rem] w-auto sm:h-[3.75rem] lg:h-14 xl:h-[3.75rem] 2xl:h-16" />
+          <img src={logo} alt="Destino Shop" className="h-[3.75rem] w-auto lg:h-14 xl:h-[3.75rem] 2xl:h-16" />
         </Link>
 
         <nav className="hidden items-center lg:flex lg:gap-0 xl:gap-0.5 2xl:gap-1" aria-label={ui.categories}>
@@ -148,10 +149,17 @@ export const Header = () => {
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="lg:hidden" aria-label={ui.openMenu}>
-                <Menu className="h-5 w-5" />
+                <Menu className="h-6 w-6" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="flex w-[min(100%,22rem)] flex-col gap-0 overflow-y-auto p-0">
+            <SheetContent
+              side="right"
+              className="flex w-[min(100%,22rem)] flex-col gap-0 overflow-y-auto p-0"
+              onOpenAutoFocus={(event) => {
+                event.preventDefault();
+                (event.currentTarget as HTMLElement).focus();
+              }}
+            >
               <SheetHeader className="sr-only">
                 <SheetTitle>{ui.openMenu}</SheetTitle>
               </SheetHeader>

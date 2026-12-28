@@ -121,7 +121,7 @@ const CategoryMosaic = ({
   if (categories.length === 0) return null;
 
   return (
-    <div className="shop-bleed-x flex gap-4 overflow-x-auto pb-2 scrollbar-hide snap-x snap-mandatory md:gap-5 md:pb-4">
+    <div className="shop-bleed-x flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-pl-[var(--shop-pad-x,1rem)] scroll-pr-[var(--shop-pad-x-end,1rem)] pb-2 scrollbar-hide md:gap-5 md:pb-4">
       {categories.map((category) => (
         <Link
           key={category.slug}
@@ -286,14 +286,14 @@ const Index = () => {
       <Header />
       
       <main id="conteudo" className="flex-1">
-        <section className="relative h-[min(82vh,720px)] min-h-[28rem] max-h-[720px] overflow-hidden sm:min-h-[32.5rem] md:h-[min(76vh,680px)] md:max-h-[680px]">
-          <picture>
+        <section className="relative h-[min(82vh,720px)] min-h-[28rem] max-h-[720px] overflow-hidden sm:min-h-[32.5rem] md:aspect-[1536/772] md:h-auto md:min-h-0 md:max-h-none">
+          <picture className="block h-full w-full">
             <source media="(min-width: 768px)" srcSet={heroBannerDesktop} />
             <img
               src={heroBannerMobile}
               alt={t("home.heroBanner1Title")}
               fetchPriority="high"
-              className="h-full w-full object-cover object-[center_20%]"
+              className="h-full w-full object-cover object-[center_20%] md:object-left"
             />
           </picture>
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/10 md:bg-[linear-gradient(to_left,rgb(0_0_0/0.78)_0%,rgb(0_0_0/0.45)_28%,rgb(0_0_0/0.12)_52%,transparent_70%)]" />
@@ -304,7 +304,7 @@ const Index = () => {
                 <h1 className="heading-display text-white">
                   {t("home.heroBanner1Title")}
                 </h1>
-                <p className="text-lead mx-auto mt-4 max-w-md text-balance text-white/90 md:ml-auto md:mr-0">
+                <p className="text-lead mx-auto mt-4 max-w-md whitespace-pre-line text-balance text-white/90 md:ml-auto md:mr-0">
                   {t("home.heroBanner1Subtitle")}
                 </p>
                 <div className="mt-6 flex justify-center md:mt-7 md:justify-end">
@@ -342,7 +342,7 @@ const Index = () => {
             <section className="border-t bg-white section-pad-y">
               <div className="container-shop">
                 <div className="mb-4 h-8 w-48 animate-pulse rounded-lg bg-secondary" />
-                <div className="shop-bleed-x flex gap-4 overflow-hidden md:gap-5">
+                <div className="shop-bleed-x flex gap-4 overflow-hidden scroll-pl-[var(--shop-pad-x,1rem)] scroll-pr-[var(--shop-pad-x-end,1rem)] md:gap-5">
                   {[0, 1, 2, 3, 4].map((item) => (
                     <div key={item} className="flex w-[7.75rem] shrink-0 flex-col items-center gap-2 sm:w-32 md:w-36 lg:w-40">
                       <div className="aspect-square w-full animate-pulse rounded-full bg-secondary" />

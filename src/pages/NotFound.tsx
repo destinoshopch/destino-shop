@@ -1,5 +1,8 @@
-import { useLocation } from "react-router-dom";
+import { useLocation, Link } from "react-router-dom";
 import { useEffect } from "react";
+import { Header } from "@/components/Header";
+import { Footer } from "@/components/Footer";
+import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/lib/translations";
 
 const NotFound = () => {
@@ -11,14 +14,18 @@ const NotFound = () => {
   }, [location.pathname]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-secondary/20">
-      <div className="text-center">
-        <h1 className="heading-page mb-4 text-foreground">404</h1>
-        <p className="text-lead mb-4 text-muted-foreground">{t("notFound.message")}</p>
-        <a href="/" className="text-primary underline hover:text-primary/80">
-          {t("notFound.backHome")}
-        </a>
-      </div>
+    <div className="flex min-h-screen flex-col">
+      <Header />
+      <main id="conteudo" className="flex flex-1 items-center justify-center bg-secondary/20 px-4 py-16">
+        <div className="text-center">
+          <h1 className="heading-page mb-4 text-foreground">404</h1>
+          <p className="text-lead mb-6 text-muted-foreground">{t("notFound.message")}</p>
+          <Button asChild>
+            <Link to="/">{t("notFound.backHome")}</Link>
+          </Button>
+        </div>
+      </main>
+      <Footer />
     </div>
   );
 };

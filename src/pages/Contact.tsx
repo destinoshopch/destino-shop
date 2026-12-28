@@ -35,7 +35,7 @@ const Contact = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
-      <main className="flex-1">
+      <main id="conteudo" className="flex-1">
         <section className="bg-secondary section-pad-y">
           <div className="container-shop">
             <div className="mx-auto max-w-3xl text-center">
@@ -89,11 +89,11 @@ const Contact = () => {
                   </div>
                   <div className="flex gap-4">
                     <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0"><Phone className="h-6 w-6 text-primary" /></div>
-                    <div><h3 className="font-semibold mb-1">{tp("contact", "phoneLabel")}</h3><p className="text-muted-foreground">+41 76 627 71 77</p></div>
+                    <div><h3 className="font-semibold mb-1">{tp("contact", "phoneLabel")}</h3><a href="https://wa.me/41766277177" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary">+41 76 627 71 77</a></div>
                   </div>
                   <div className="flex gap-4">
                     <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0"><Mail className="h-6 w-6 text-primary" /></div>
-                    <div><h3 className="font-semibold mb-1">{tp("contact", "emailContactLabel")}</h3><p className="text-muted-foreground">contato@destinoshop.ch</p></div>
+                    <div><h3 className="font-semibold mb-1">{tp("contact", "emailContactLabel")}</h3><a href="mailto:contato@destinoshop.ch" className="text-muted-foreground hover:text-primary">contato@destinoshop.ch</a></div>
                   </div>
                 </div>
 
